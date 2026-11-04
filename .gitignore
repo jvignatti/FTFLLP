@@ -20,8 +20,10 @@ ground_truth/
 *_dev.geojson
 *_val.geojson
 
-# Secrets
+# Secrets — .env is local only; only the placeholder example is committed
 .env
+.env.*
+!.env.example
 *.key
 
 # Python

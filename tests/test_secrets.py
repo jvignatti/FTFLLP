@@ -1,0 +1,49 @@
+"""No keys or passwords in anything git tracks; .env stays ignored; .env.example has placeholders only."""
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+from src.utils.env import find_secrets, load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _tracked() -> list[Path]:
+    out = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, text=True)
+    return [ROOT / p for p in out.splitlines() if p]
+
+
+def test_no_secrets_in_tracked_or_trackable_files():
+    bad = []
+    for p in _tracked():
+        if p.suffix in (".png", ".jpg", ".jpeg", ".parquet", ".pyc") or not p.is_file():
+            continue
+        hits = find_secrets(p.read_text(encoding="utf-8", errors="ignore"))
+        if hits:
+            bad.append(f"{p.relative_to(ROOT)}: {hits}")
+    assert not bad, bad
+
+
+def test_env_is_ignored_and_example_is_not():
+    def ignored(name):
+        return subprocess.run(["git", "check-ignore", "-q", name], cwd=ROOT).returncode == 0
+    assert ignored(".env") and ignored(".env.local")
+    assert not ignored(".env.example")
+
+
+def test_detector_catches_real_shapes():
+    assert find_secrets("GOOGLE_MAPS_API_KEY=AIza" + "A" * 35)
+    assert find_secrets("postgresql://postgres:" + "s3cret" + "@localhost:5432/x")
+    assert not find_secrets("postgresql://postgres:<password>@localhost:5432/ftfllp")
+    assert not find_secrets("GOOGLE_MAPS_API_KEY=your-google-maps-api-key")
+
+
+def test_load_dotenv_fills_only_unset(tmp_path, monkeypatch):
+    f = tmp_path / ".env"
+    f.write_text('# c\nFOO_A="from_file"\nFOO_B=from_file\n', encoding="utf-8")
+    monkeypatch.delenv("FOO_A", raising=False)
+    monkeypatch.setenv("FOO_B", "from_env")
+    assert load_dotenv(f) == ["FOO_A"]
+    import os
+    assert os.environ["FOO_A"] == "from_file" and os.environ["FOO_B"] == "from_env"

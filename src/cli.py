@@ -119,7 +119,14 @@ def _git(*args, check=True):
 
 
 def _commit(msg: str, push: bool):
+    from src.utils.env import find_secrets
     _git("add", "-A")
+    staged = _git("diff", "--cached", "--name-only").stdout.split()
+    leaks = [f for f in staged if f == ".env" or (f.startswith(".env.") and f != ".env.example")]
+    leaks += [f"secret pattern ({', '.join(h)})" for h in [find_secrets(_git("diff", "--cached").stdout)] if h]
+    if leaks:
+        _git("reset", "-q")
+        sys.exit(f"REFUSING TO COMMIT: possible secret staged: {leaks}. Nothing committed; ask JC.")
     if _git("diff", "--cached", "--quiet", check=False).returncode == 0:
         return
     _git("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
@@ -179,6 +186,10 @@ def main(argv=None):
         r.add_argument("--push", action="store_true", help="git push after each commit if a remote exists")
         r.set_defaults(f=fn)
     a = p.parse_args(argv)
+    from src.utils.env import load_dotenv
+    filled = load_dotenv()
+    if filled:
+        print(f"loaded from .env (values hidden): {', '.join(sorted(filled))}")
     a.f(a)
 
 
