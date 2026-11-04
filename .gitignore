@@ -1,0 +1,36 @@
+# Data — never committed
+data/raw/*
+!data/raw/file_hashes.json
+!data/raw/corridors/
+data/raw/corridors/*
+!data/raw/corridors/.gitkeep
+data/processed/
+*.jpg
+*.jpeg
+*.png
+!docs/**/*.png
+!experiments/**/figures/*.png
+*.parquet
+*.gpkg
+*.dump
+
+# Ground truth — lives outside the repo; guard in case it is moved in
+ground_truth/
+*_gt*.geojson
+*_dev.geojson
+*_val.geojson
+
+# Secrets
+.env
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Model caches
+.cache/
+hf_cache/

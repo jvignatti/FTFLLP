@@ -1,0 +1,6 @@
+{
+  "_notes": "SHA256 of every data file used. Ground truth files are listed by name and hash only; contents never enter the repo.",
+  "corridors": {},
+  "ground_truth": {},
+  "manifests": {}
+}

@@ -1,0 +1,43 @@
+version: "1.0"
+created: "2026-11-03"
+notes: "LOCKED for Phase 1. Changing any value here requires a version bump and a protocol_deviations entry."
+
+random_seed: 42
+
+ground_truth:
+  dir_env_var: "FTFLLP_GT_DIR"     # read ONLY by src/evaluation/ground_truth.py
+  files:
+    DEV: "montpelier_dev.geojson"
+    VAL: "montpelier_val.geojson"
+
+matching:
+  method: "hungarian"
+  match_radius_m: 10
+  sensitivity_radii_m: [3, 5, 10, 15]   # reported, never used for decisions
+  corridor_buffer_m: 30
+  exclude_dev_from_val: true
+
+constraints:
+  precision_floor: 0.50
+  luminaire_recall_hard_floor: 0.50
+  localization_median_hard_ceiling_m: 15
+
+success_tiers:
+  proven:    {recall: 0.80, precision: 0.70, median_m: 5, p90_m: 10}
+  promising: {recall: 0.65, precision: 0.50, median_m: 8, p90_m: 15}
+
+kill_switch:
+  max_iterations_per_phase: 20
+  session_1_cap: 5
+  consecutive_failures_before_stop: 3
+  iter_1_to_5:
+    min_recall_gain: 0.03
+    min_median_error_gain_m: 1.0      # for localization-targeted changes
+  iter_6_to_15:
+    min_recall_gain: 0.01
+    min_median_error_gain_m: 0.5
+  iter_16_to_20:
+    min_recall_gain: 0.001
+
+warnings:
+  benchmark_gap: 0.10

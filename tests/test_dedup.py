@@ -1,0 +1,46 @@
+import pandas as pd
+
+from src.dedup.dbscan import consolidate
+
+CFG = {"algorithm": "dbscan", "eps_m": 5, "min_samples": 1, "location": "score_weighted_mean",
+       "triangulation_weight": 2.0, "has_luminaire_rule": "any_member_above_threshold"}
+
+
+def _obs(points, lum=(0.3,), method="ground_plane"):
+    rows = []
+    for i, (x, y) in enumerate(points):
+        rows.append({"obs_id": f"o{i}", "x": x, "y": y, "method": method, "pole_score": 0.5,
+                     "luminaire_score": lum[i % len(lum)], "pano_id": f"p{i}", "image_id": i + 1,
+                     "capture_date": "2023-07"})
+    return pd.DataFrame(rows)
+
+
+def test_three_m_apart_merge():
+    a = consolidate(_obs([(0, 0), (3, 0)]), CFG, 0.15)
+    assert len(a) == 1
+    assert a.iloc[0].n_observations == 2 and a.iloc[0].n_panos == 2
+    assert abs(a.iloc[0].x - 1.5) < 1e-9
+
+
+def test_thirty_m_apart_separate():
+    assert len(consolidate(_obs([(0, 0), (30, 0)]), CFG, 0.15)) == 2
+
+
+def test_has_luminaire_any_member():
+    a = consolidate(_obs([(0, 0), (2, 0)], lum=(0.05, 0.4)), CFG, 0.15)
+    assert bool(a.iloc[0].has_luminaire) and a.iloc[0].luminaire_score == 0.4
+    b = consolidate(_obs([(0, 0), (2, 0)], lum=(0.05, 0.1)), CFG, 0.15)
+    assert not bool(b.iloc[0].has_luminaire)
+
+
+def test_triangulated_members_weighted_higher():
+    o = _obs([(0, 0), (4, 0)])
+    o.loc[1, "method"] = "triangulation"
+    a = consolidate(o, CFG, 0.15)
+    assert abs(a.iloc[0].x - 8 / 3) < 1e-9
+
+
+def test_unlocated_observations_dropped():
+    o = _obs([(0, 0), (1, 0)])
+    o.loc[1, "method"] = "none"
+    assert consolidate(o, CFG, 0.15).iloc[0].n_observations == 1

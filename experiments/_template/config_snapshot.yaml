@@ -1,0 +1,20 @@
+iter_id: iter_NNN
+date:
+predecessor:
+change:
+level:
+random_seed: 42
+git_commit_sha:
+config_versions: {sampling: , detection: , geolocation: , evaluation: }
+models:
+  - {id: , revision: , license: }
+hashes:
+  corridor:
+  manifest:
+  ground_truth: {DEV: , VAL: }   # hashes only
+sampling: {interval_m: , heading_offsets_deg: , fov_deg: , pitch_deg: , size_px: }
+detection: {pole_threshold: , luminaire_threshold: , queries: }
+geolocation: {method: , camera_height_m: , base_pixel: }
+dedup: {eps_m: , min_samples: }
+evaluation: {match_radius_m: , corridor_buffer_m: }
+decision:

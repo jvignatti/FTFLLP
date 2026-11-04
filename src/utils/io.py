@@ -1,0 +1,67 @@
+"""Repo paths, config loading, JSON/YAML IO."""
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_DIR = REPO_ROOT / "config"
+DATA_RAW = REPO_ROOT / "data" / "raw"
+DATA_PROCESSED = REPO_ROOT / "data" / "processed"
+EXPERIMENTS = REPO_ROOT / "experiments"
+
+CONFIG_NAMES = ("sampling", "detection", "geolocation", "evaluation")
+
+
+def load_config(name: str) -> dict:
+    with open(CONFIG_DIR / f"{name}.yaml", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_all_configs() -> dict[str, dict]:
+    return {n: load_config(n) for n in CONFIG_NAMES}
+
+
+def set_dotted(cfgs: dict, dotted: str, value: Any) -> dict:
+    """Return a deep copy of cfgs with `config.path.to.key = value` applied.
+
+    Used only by sweeps: one parameter, many values, one iteration.
+    """
+    out = copy.deepcopy(cfgs)
+    parts = dotted.split(".")
+    node = out
+    for p in parts[:-1]:
+        node = node[p]
+    if parts[-1] not in node:
+        raise KeyError(f"unknown config key {dotted}")
+    node[parts[-1]] = value
+    return out
+
+
+def get_dotted(cfgs: dict, dotted: str) -> Any:
+    node = cfgs
+    for p in dotted.split("."):
+        node = node[p]
+    return node
+
+
+def read_json(path: Path) -> Any:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=2, default=str)
+        f.write("\n")
+
+
+def write_yaml(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(obj, f, sort_keys=False, allow_unicode=True)

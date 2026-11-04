@@ -1,0 +1,43 @@
+version: "1.0"
+created: "2026-11-04"
+notes: >
+  Runbook Step 4 table, encoded so the runner cannot reorder or invent changes.
+  Each entry changes exactly one config key. Sweeps evaluate one key over several values
+  and count as one iteration. Sweep value lists fixed here BEFORE any result exists.
+  Accepted changes are appended to config/accepted_overrides.yaml (base YAMLs stay untouched).
+
+iterations:
+  iter_001:
+    change: "baseline: Level 1 OWLv2 two-stage, ground-plane range h=2.5 m, DBSCAN eps 5 m"
+    kind: baseline
+    target: recall
+
+  iter_002:
+    change: "geolocation.method: ground_plane -> triangulation (fallback ground_plane)"
+    kind: set
+    key: geolocation.method
+    value: triangulation
+    target: localization
+
+  iter_003:
+    change: "luminaire threshold sweep; choose max VAL recall subject to precision floor"
+    kind: sweep
+    key: detection.level_1.stage_2_luminaire.luminaire_threshold
+    values: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30]
+    select: max_recall_subject_to_precision_floor
+    target: recall
+
+  iter_004:
+    change: "geolocation.ground_plane.base_pixel: bbox_bottom_center -> sam2_mask_bottom"
+    kind: set
+    key: geolocation.ground_plane.base_pixel
+    value: sam2_mask_bottom
+    target: localization
+
+  iter_005:
+    change: "dedup eps sweep 3/5/8 m; choose by VAL F1"
+    kind: sweep
+    key: geolocation.dedup.eps_m
+    values: [3, 5, 8]
+    select: max_f1
+    target: recall

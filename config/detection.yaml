@@ -1,0 +1,28 @@
+version: "1.0"
+created: "2026-11-03"
+
+level: 1   # 1 = OWLv2 two-stage zero-shot; 2 = Grounding DINO + SAM 2; 3 = fine-tuned (needs exhaustion rationale)
+
+random_seed: 42
+device: "cuda"
+
+level_1:
+  model_id: "google/owlv2-base-patch16-ensemble"
+  revision: "cfd3195ba4ea9592eec887ded089f4c08eff231d"   # pinned 2026-11-04 before iter_001
+  license: "Apache-2.0"
+  stage_1_pole:
+    queries: ["utility pole", "street light pole", "lamp post"]
+    score_threshold: 0.10
+    nms_iou: 0.5
+    min_bbox_height_px: 40
+  stage_2_luminaire:
+    crop: "top 40% of pole bbox, expanded 60% horizontally"
+    queries: ["street light", "street lamp fixture", "cobra head light"]
+    luminaire_threshold: 0.15
+
+level_2:
+  detector_model_id: "IDEA-Research/grounding-dino-base"
+  segmenter_model_id: "facebook/sam2-hiera-large"
+  segmenter_revision: "e6a8e8809b8f1bfa2238b6d080f3d05cc76bd251"   # Apache-2.0, checked 2026-11-04; used by iter_004 (base pixel)
+  segmenter_license: "Apache-2.0"
+  license_check_required: true

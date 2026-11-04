@@ -1,0 +1,27 @@
+version: "1.0"
+created: "2026-11-03"
+
+method: "ground_plane"     # ground_plane | triangulation | depth (Phase 2)
+
+camera:
+  height_m: 2.5             # OD-005, checked on DEV
+  model: "pinhole_no_roll"
+
+ground_plane:
+  base_pixel: "bbox_bottom_center"   # bbox_bottom_center | sam2_mask_bottom
+  min_depression_deg: 2.0
+  max_range_m: 30
+
+triangulation:
+  max_baseline_m: 40
+  min_ray_angle_deg: 5
+  ray_gap_m: 2.0
+  fallback: "ground_plane"
+
+dedup:
+  algorithm: "dbscan"
+  eps_m: 5
+  min_samples: 1
+  location: "score_weighted_mean"
+  triangulation_weight: 2.0          # weight multiplier for triangulated members (design §3.6 "weighted above single-view"); fixed before iter_001
+  has_luminaire_rule: "any_member_above_threshold"

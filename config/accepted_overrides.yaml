@@ -1,0 +1,3 @@
+# Accepted iteration changes, applied in order on top of the base config/*.yaml.
+# Written only by src/pipeline/iterate.py after an ACCEPT decision. Rejected changes never appear here.
+overrides: []

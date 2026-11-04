@@ -1,0 +1,14 @@
+{
+  "iter_id": "iter_NNN",
+  "random_seed": 42,
+  "dev": {"luminaire": {"recall": null, "precision": null, "f1": null, "tp": null, "fp": null, "fn": null, "gt_total": null, "pred_total": null},
+          "localization": {"median_m": null, "p90_m": null, "max_m": null}},
+  "val": {"luminaire": {"recall": null, "precision": null, "f1": null, "tp": null, "fp": null, "fn": null, "gt_total": null, "pred_total": null},
+          "pole": {"recall": null, "precision": null, "available": false},
+          "localization": {"median_m": null, "p90_m": null, "max_m": null},
+          "sensitivity_recall_by_radius": {"3": null, "5": null, "10": null, "15": null},
+          "fn_causes": {}, "fp_categories": {}},
+  "benchmark": null,
+  "diagnostics": {"precision_floor_check": null, "recall_hard_floor_check": null, "median_ceiling_check": null, "benchmark_gap": null},
+  "run": {"images_used": null, "api_calls_this_run": null, "api_calls_cumulative_month": null, "runtime_s": null, "gpu": null}
+}

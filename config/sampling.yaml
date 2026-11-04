@@ -1,0 +1,36 @@
+version: "1.0"
+created: "2026-11-03"
+notes: "Phase 1 defaults. Any change is a single iteration variable."
+
+crs:
+  geographic: "EPSG:4326"
+  metric: "EPSG:32145"        # NAD83 / Vermont State Plane, meters
+
+corridors:
+  montpelier_main:
+    file: "data/raw/corridors/montpelier_main.geojson"   # exported by JC from ArcGIS
+    description: "Berlin Street to US-2 / River Street, Montpelier (~3 mi)"
+    splits: [DEV, VAL]
+  # B1, B2, B3 added when OD-001 is resolved. Imagery not downloaded until benchmark run.
+
+sampling:
+  interval_m: 10
+  metadata_radius_m: 15
+  source: "outdoor"
+  max_capture_age_years: 6      # flag only, not excluded
+
+images:
+  heading_offsets_deg: [45, 135, 225, 315]   # relative to road bearing at the pano
+  fov_deg: 90
+  pitch_deg: 10
+  size_px: [640, 640]
+
+budget:
+  monthly_free_cap: 10000       # Static Street View, verified 2026-11-03
+  price_per_1000_usd: 7.00      # first tier above cap
+  max_image_requests: 9000      # hard stop for Phase 1; ask JC before raising
+
+http:
+  max_retries: 3
+  backoff_s: 2
+  requests_per_second: 20

@@ -1,0 +1,1 @@
+iter_id,date,level,model,change_description,hypothesis,split_evaluated,luminaire_recall,precision,f1,loc_median_m,loc_p90_m,recall_delta,median_delta_m,images_used,api_calls_total,benchmark_set_used,benchmark_recall,accepted,kill_switch_verdict,notes
