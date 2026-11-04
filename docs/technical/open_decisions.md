@@ -70,3 +70,20 @@
 **Context:** CLAUDE.md: "Hard stop if luminaire recall on VAL < 0.50 at any accepted iteration." A zero-shot baseline below 0.50 would end the project at iter_001.
 **Decision:** iter_001 is a reference, not subject to the floor. The 0.50 floor applies from iter_002. If no iteration reaches 0.50 by iter_005, full stop and root cause.
 **Owner:** JC
+
+## OD-010 — GMP pole layer as a ground-truth source
+
+**Status:** OPEN — raised 2026-11-04 (found by JC)
+**Blocker for:** nothing tonight; affects GT quality and the pole-stage metric
+**Source:** "VT Green Mountain Power Pole Data", VCGI open data (item c3bf0ffe13824411bba3b2450aae7159), FeatureServer `FS_VCGI_OPENDATA_Utility_GMP_Poles_point_SP_v1`, EPSG:32145, 318,175 poles statewide. Licence text: VCGI no-warranty disclaimer (no explicit redistribution terms; check before publishing anything derived).
+**What CC checked (schema and statewide attribute counts only; no features or coordinates read):**
+- No streetlight/luminaire field on the pole layer. `HDWRATTACH`, `DEVPREC`, `COLLECTDEV` are empty statewide.
+- `POLEUSE` values: DIST 272,377 · TRANS 18,111 · SEC 10,896 · STUB 7,381 · PB 5,844 · **ORN 2,390** (likely ornamental/decorative light standards) · UNDER 800 · MA 371 · FO 4 · MB 1.
+- The item description mentions a **pole-attachments table**, available only in the full file-geodatabase download (Google Drive link in the item). It may list streetlight attachments; JC to check.
+**Why it matters:** GSV-independent pole positions, so `source = utility_record` instead of `gsv_visual`, for the pole stage (OD-002) and possibly luminaires (ORN poles, attachments table).
+**Constraints (isolation):**
+1. JC downloads and filters it in ArcGIS, merges it into GT with `source = utility_record`, and exports to `$FTFLLP_GT_DIR` as usual. CC never downloads the features.
+2. It may not also become a pipeline input (e.g. snapping detections to known poles). That would be "using GT to seed detections" (02 §8). Using it as a prior is a separate future decision, and it would disqualify the layer as GT.
+3. Positional accuracy is unknown (`DEVPREC` empty). Check it against JC's DEV points before trusting it for localization metrics.
+4. GMP-owned poles only. City-owned metal standards and other utilities' poles are missing, so pole-stage recall against this layer alone is a lower bound on coverage.
+**Owner:** JC
