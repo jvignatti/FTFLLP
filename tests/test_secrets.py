@@ -50,12 +50,8 @@ def test_load_dotenv_fills_only_unset(tmp_path, monkeypatch):
 
 
 def test_unfilled_placeholders_are_skipped(tmp_path, monkeypatch):
-    (tmp_path / ".env.example").write_text("FOO_KEY=your-key
-FOO_X=
-", encoding="utf-8")
-    (tmp_path / ".env").write_text("FOO_KEY=your-key
-FOO_X=real
-", encoding="utf-8")
+    (tmp_path / ".env.example").write_text("FOO_KEY=your-key\nFOO_X=\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("FOO_KEY=your-key\nFOO_X=real\n", encoding="utf-8")
     monkeypatch.delenv("FOO_KEY", raising=False)
     monkeypatch.delenv("FOO_X", raising=False)
     assert load_dotenv(tmp_path / ".env") == ["FOO_X"]
