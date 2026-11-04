@@ -6,6 +6,7 @@
   register-gt          Hash + register GT files in the GT dir (sha256 only; never parsed)
   plan-manifest        Step 2.1-2.4: metadata, pano dedup, planned requests + cost (no billable calls)
   download             Step 2.5-2.6: download images, write + register manifest (<=2,500 pre-approved)
+  qa-map ITER          Re-render an iteration's QA map from its saved outputs (no API calls)
   run-iter ITER        Run one planned iteration (iter_001..iter_005)
   run-session          Run iter_001..iter_005 in order, commit (+push) after each; stops on hard stops
 """
@@ -162,6 +163,11 @@ def cmd_run_iter(a, iters=None):
             return
 
 
+def cmd_qa_map(a):
+    from src.pipeline.iterate import rebuild_qa_map
+    print(rebuild_qa_map(a.iter))
+
+
 def cmd_run_session(a):
     cmd_run_iter(a, iters=[f"iter_{i:03d}" for i in range(1, 6)])
 
@@ -174,6 +180,9 @@ def main(argv=None):
     sp.add_parser("register-corridor").set_defaults(f=cmd_register_corridor)
     sp.add_parser("register-gt").set_defaults(f=cmd_register_gt)
     sp.add_parser("plan-manifest").set_defaults(f=cmd_plan_manifest)
+    q = sp.add_parser("qa-map", help="re-render an iteration's QA map (no API calls)")
+    q.add_argument("iter")
+    q.set_defaults(f=cmd_qa_map)
     d = sp.add_parser("download")
     d.add_argument("--approved-by-jc", action="store_true")
     d.set_defaults(f=cmd_download)

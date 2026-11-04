@@ -142,6 +142,44 @@ def _snapshot(iter_id, entry, cfgs, chosen_value, pred_id, man_hash, corridor_ha
     }
 
 
+def outputs_dir(iter_id: str):
+    from src.utils.io import DATA_PROCESSED
+    return DATA_PROCESSED / "iterations" / iter_id   # gitignored: GSV-derived coordinates
+
+
+def save_outputs(iter_id: str, obs: pd.DataFrame, assets: pd.DataFrame) -> None:
+    d = outputs_dir(iter_id)
+    d.mkdir(parents=True, exist_ok=True)
+    obs.to_parquet(d / "observations.parquet", index=False)
+    assets.to_parquet(d / "assets.parquet", index=False)
+
+
+def rebuild_qa_map(iter_id: str) -> str:
+    """Re-render the QA map from saved outputs; for iterations saved before outputs were kept,
+    recompute with the configs recorded in the iteration's snapshot (cached detections, no API calls)."""
+    manifest, man_hash = load_manifest()
+    panos = pd.read_parquet(PANOS)
+    cfgs = effective_configs()
+    line, _ = load_corridor(CORRIDOR, cfgs["sampling"])
+    d = outputs_dir(iter_id)
+    if (d / "assets.parquet").exists():
+        obs, assets = pd.read_parquet(d / "observations.parquet"), pd.read_parquet(d / "assets.parquet")
+    else:
+        snap = yaml.safe_load((EXPERIMENTS / iter_id / "config_snapshot.yaml").read_text(encoding="utf-8"))
+        from src.utils.io import load_all_configs
+        c = load_all_configs()
+        for o in snap.get("accepted_overrides_before") or []:
+            c = set_dotted(c, o["key"], o["value"])
+        if snap.get("change_key") and snap.get("change_value") is not None:
+            c = set_dotted(c, snap["change_key"], snap["change_value"])
+        obs, assets, _ = run_stages(c, manifest, man_hash, panos)
+        rec = read_json(EXPERIMENTS / iter_id / "metrics.json")["run"]
+        if (len(assets), int(assets.has_luminaire.sum())) != (rec["assets"], rec["assets_lit"]):
+            raise RuntimeError("recomputed outputs do not match the recorded iteration; not rebuilding")
+        save_outputs(iter_id, obs, assets)
+    return write_qa_map(iter_id, assets, obs, manifest, panos, cfgs["sampling"]["crs"]["metric"], line)
+
+
 def _overrides() -> list:
     with open(CONFIG_DIR / "accepted_overrides.yaml", encoding="utf-8") as f:
         return (yaml.safe_load(f) or {}).get("overrides") or []
@@ -277,6 +315,7 @@ def run_iteration(iter_id: str, use_db: bool = True) -> dict:
     run_info = {**ch["info"], "images_used": len(manifest), "api_calls_this_run": billable_requests_total() - calls0,
                 "api_calls_cumulative_month": billable_requests_this_month(), "runtime_s": None,
                 "gpu": _gpu(), "gt_registered": ready}
+    save_outputs(iter_id, obs, assets)
     qa = write_qa_map(iter_id, assets, obs, manifest, panos, c["sampling"]["crs"]["metric"], line)
     run_info["qa_map"] = str(qa).replace(str(REPO_ROOT), ".")
 

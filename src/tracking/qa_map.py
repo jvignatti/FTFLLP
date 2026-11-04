@@ -9,15 +9,36 @@ import io
 
 import folium
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from src.utils.geo import to_geo
 from src.utils.io import DATA_PROCESSED, DATA_RAW
 
 
+BASEMAPS = [
+    ("VCGI orthophoto (latest)",
+     "https://maps.vcgi.vermont.gov/arcgis/rest/services/EGC_services/IMG_VCGI_CLR_WM_CACHE/ImageServer/tile/{z}/{y}/{x}",
+     "Imagery: VCGI / State of Vermont", 19),
+    ("Esri World Imagery",
+     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+     "Tiles &copy; Esri — Esri, Maxar, Earthstar Geographics, GIS User Community", 19),
+    ("CARTO streets",
+     "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+     "&copy; OpenStreetMap contributors &copy; CARTO", 20),
+]
+
+
+def _google_links(lat: float, lon: float) -> str:
+    """Official Google Maps URLs (open in a new tab; no key, no tiles embedded)."""
+    q = f"{lat:.6f},{lon:.6f}"
+    return (f"<a href='https://www.google.com/maps/search/?api=1&query={q}' target='_blank'>Google Maps</a> · "
+            f"<a href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={q}' target='_blank'>Street View here</a>")
+
+
 def _thumb(path, bbox) -> str:
     im = Image.open(path).convert("RGB")
     x0, y0, x1, y1 = bbox
+    ImageDraw.Draw(im).rectangle([x0, y0, x1, y1], outline=(255, 0, 255), width=2)
     pad = max(40, (x1 - x0) * 2)
     im = im.crop((max(0, x0 - pad), max(0, y0 - 20), min(im.width, x1 + pad), min(im.height, y1 + 20)))
     im.thumbnail((220, 300))
@@ -31,8 +52,11 @@ def write_qa_map(iter_id: str, assets: pd.DataFrame, obs: pd.DataFrame, manifest
     out = DATA_PROCESSED / "qa" / f"{iter_id}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     plon, plat = to_geo(panos.x.values, panos.y.values, crs)
-    fmap = folium.Map(location=[float(plat.mean()), float(plon.mean())], zoom_start=15, max_zoom=21,
-                      tiles="OpenStreetMap")
+    fmap = folium.Map(location=[float(plat.mean()), float(plon.mean())], zoom_start=16, max_zoom=21, tiles=None)
+    # Basemaps usable from a local file (OSM's tile servers refuse requests without a referer).
+    for name, url, attr, native in BASEMAPS:
+        folium.TileLayer(url, name=name, attr=attr, max_zoom=21, max_native_zoom=native,
+                         show=(name == BASEMAPS[0][0])).add_to(fmap)
     if line is not None:
         lx, ly = zip(*line.coords)
         llon, llat = to_geo(list(lx), list(ly), crs)
@@ -42,17 +66,19 @@ def write_qa_map(iter_id: str, assets: pd.DataFrame, obs: pd.DataFrame, manifest
         folium.CircleMarker([la, lo], radius=2, color="#888", fill=True, tooltip=pid).add_to(pg)
     pg.add_to(fmap)
     paths = manifest.set_index("image_id").local_path
-    best_det = obs.sort_values("pole_score", ascending=False).drop_duplicates("image_id").set_index("image_id")
+    by_obs = obs.set_index("obs_id")
     lit, unlit = folium.FeatureGroup("has_luminaire"), folium.FeatureGroup("pole only")
     for a in assets.itertuples():
         lon, lat = to_geo(a.x, a.y, crs)
         html = (f"<b>asset {a.asset_key}</b><br>lum {a.luminaire_score:.2f} | pole {a.pole_score:.2f}<br>"
                 f"obs {a.n_observations} / panos {a.n_panos} / tri {a.n_triangulated}<br>"
-                f"dates {a.capture_date_min}–{a.capture_date_max}")
-        if a.best_image_id in best_det.index:
-            d = best_det.loc[a.best_image_id]
+                f"dates {a.capture_date_min}–{a.capture_date_max}<br>{_google_links(lat, lon)}")
+        members = by_obs.loc[[m for m in a.member_obs if m in by_obs.index]]
+        if len(members):
+            d = members.sort_values("pole_score", ascending=False).iloc[0]   # this asset's own best sighting
             try:
-                html += f"<br><img src='data:image/jpeg;base64,{_thumb(DATA_RAW / paths[a.best_image_id], [d.x0, d.y0, d.x1, d.y1])}'>"
+                img = _thumb(DATA_RAW / paths[d.image_id], [d.x0, d.y0, d.x1, d.y1])
+                html += f"<br><img src='data:image/jpeg;base64,{img}'><br><small>image {int(d.image_id)}</small>"
             except Exception:
                 pass
         folium.CircleMarker([lat, lon], radius=5, color="#e8a200" if a.has_luminaire else "#3070c0",
