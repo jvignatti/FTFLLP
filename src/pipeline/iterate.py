@@ -282,6 +282,7 @@ def run_iteration(iter_id: str, use_db: bool = True) -> dict:
 
     asset_ids = {}
     if use_db:
+        postgis.write_panos_images(panos, manifest)   # idempotent (ON CONFLICT DO NOTHING); FK parents first
         asset_ids = postgis.write_iteration(iter_id, obs, assets, c["sampling"]["crs"]["metric"])
     run_info["postgis"] = "written" if use_db else "skipped (--no-db; logged)"
 
