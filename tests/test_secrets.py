@@ -47,3 +47,15 @@ def test_load_dotenv_fills_only_unset(tmp_path, monkeypatch):
     assert load_dotenv(f) == ["FOO_A"]
     import os
     assert os.environ["FOO_A"] == "from_file" and os.environ["FOO_B"] == "from_env"
+
+
+def test_unfilled_placeholders_are_skipped(tmp_path, monkeypatch):
+    (tmp_path / ".env.example").write_text("FOO_KEY=your-key
+FOO_X=
+", encoding="utf-8")
+    (tmp_path / ".env").write_text("FOO_KEY=your-key
+FOO_X=real
+", encoding="utf-8")
+    monkeypatch.delenv("FOO_KEY", raising=False)
+    monkeypatch.delenv("FOO_X", raising=False)
+    assert load_dotenv(tmp_path / ".env") == ["FOO_X"]

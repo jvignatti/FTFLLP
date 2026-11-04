@@ -21,11 +21,10 @@ SECRET_PATTERNS = {
 }
 
 
-def load_dotenv(path: Path = REPO_ROOT / ".env") -> list[str]:
-    """Return the names (not values) of variables filled from .env."""
+def _parse(path: Path) -> dict[str, str]:
+    out = {}
     if not path.exists():
-        return []
-    filled = []
+        return out
     for raw in path.read_text(encoding="utf-8").splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
@@ -35,6 +34,20 @@ def load_dotenv(path: Path = REPO_ROOT / ".env") -> list[str]:
         k, v = m.group(1), m.group(2)
         if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
             v = v[1:-1]
+        out[k] = v
+    return out
+
+
+def load_dotenv(path: Path = REPO_ROOT / ".env") -> list[str]:
+    """Return the names (not values) of variables filled from .env.
+
+    Values still identical to .env.example (unfilled placeholders) are skipped.
+    """
+    placeholders = _parse(path.parent / ".env.example")
+    filled = []
+    for k, v in _parse(path).items():
+        if v == placeholders.get(k):
+            continue
         if v and not os.environ.get(k):
             os.environ[k] = v
             filled.append(k)
