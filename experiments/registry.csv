@@ -1,1 +1,2 @@
 iter_id,date,level,model,change_description,hypothesis,split_evaluated,luminaire_recall,precision,f1,loc_median_m,loc_p90_m,recall_delta,median_delta_m,images_used,api_calls_total,benchmark_set_used,benchmark_recall,accepted,kill_switch_verdict,notes
+iter_001,2026-11-04,1,google/owlv2-base-patch16-ensemble,"baseline: Level 1 OWLv2 two-stage, ground-plane range h=2.5 m, DBSCAN eps 5 m",Reference. Zero-shot OWLv2 finds most poles; ground-plane range gives a first localization read.,none,,,,,,,,1092,1092,,,,NOT_EVALUATED,"AGENT-DECIDED, pending JC review"

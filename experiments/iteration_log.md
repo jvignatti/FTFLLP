@@ -14,3 +14,11 @@ Recorded at JC's request, so these choices are visible parameters, not hidden on
 - **`geolocation.dedup.triangulated_weight: 2.0`:** chosen by CC; the design only says triangulated sightings count more. It has no effect until triangulation runs, so it belongs with iter_002 and is recorded in every `config_snapshot.yaml` (geolocation.triangulated_weight and dedup). Testable later as one change.
 - **Luminaire crop:** `width_rule: "1.6x_bbox_width"` (interpretation (a) of the spec). OD-011 gates iter_003 on JC's FN review.
 - **Nested pole boxes:** OD-012; NMS confirmed class-agnostic, so no rerun needed.
+
+## iter_001 — 2026-11-04
+
+- **Change:** baseline: Level 1 OWLv2 two-stage, ground-plane range h=2.5 m, DBSCAN eps 5 m
+- **Hypothesis:** Reference. Zero-shot OWLv2 finds most poles; ground-plane range gives a first localization read.
+- **Result (VAL):** recall —, precision —, median — m, P90 — m
+- **Decision:** NOT_EVALUATED — GT not registered. AGENT-DECIDED, pending JC review.
+- **Seed / manifest / git:** 42 / 7f07be77a55b / 7f80c2cb80

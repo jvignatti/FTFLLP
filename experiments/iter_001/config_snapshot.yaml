@@ -1,0 +1,96 @@
+iter_id: iter_001
+date: '2026-11-04'
+predecessor: null
+change: 'baseline: Level 1 OWLv2 two-stage, ground-plane range h=2.5 m, DBSCAN eps
+  5 m'
+change_key: null
+change_value: null
+level: 1
+random_seed: 42
+git_commit_sha: 7f80c2cb80b5c4ffca181413dc5772f47ea07d9b
+git_dirty_src_config: false
+config_versions:
+  sampling: '1.0'
+  detection: '1.0'
+  geolocation: '1.0'
+  evaluation: '1.0'
+accepted_overrides_before: []
+models:
+- id: google/owlv2-base-patch16-ensemble
+  revision: cfd3195ba4ea9592eec887ded089f4c08eff231d
+  license: Apache-2.0
+hashes:
+  corridor: 025bef2e187a513afd494c83204f4a0a2e51bd86270abe24bd0d0ef66620f927
+  manifest: 7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9
+  ground_truth:
+    DEV: null
+    VAL: null
+sampling:
+  interval_m: 10
+  metadata_radius_m: 15
+  heading_offsets_deg:
+  - 45
+  - 135
+  - 225
+  - 315
+  fov_deg: 90
+  pitch_deg: 10
+  size_px:
+  - 640
+  - 640
+detection:
+  pole_threshold: 0.1
+  pole_queries:
+  - utility pole
+  - street light pole
+  - lamp post
+  nms_iou: 0.5
+  min_bbox_height_px: 40
+  luminaire_threshold: 0.15
+  luminaire_queries:
+  - street light
+  - street lamp fixture
+  - cobra head light
+  luminaire_crop:
+    top_frac: 0.4
+    width_rule: 1.6x_bbox_width
+geolocation:
+  method: ground_plane
+  camera_height_m: 2.5
+  base_pixel: bbox_bottom_center
+  triangulation:
+    max_baseline_m: 40
+    min_ray_angle_deg: 5
+    ray_gap_m: 2.0
+    fallback: ground_plane
+  triangulated_weight: 2.0
+dedup:
+  algorithm: dbscan
+  eps_m: 5
+  min_samples: 1
+  location: score_weighted_mean
+  triangulated_weight: 2.0
+  has_luminaire_rule: any_member_above_threshold
+evaluation:
+  match_radius_m: 10
+  corridor_buffer_m: 30
+run_info:
+  detection_cache_key: eda379953c87a401
+  pole_detections: 5857
+  obs_by_method:
+    none: 4487
+    ground_plane: 1370
+  base_truncated_frac: 0.0
+  assets: 328
+  assets_lit: 118
+  images_used: 1092
+  api_calls_this_run: 0
+  api_calls_cumulative_month: 1092
+  runtime_s: 8.0
+  gpu: NVIDIA GeForce RTX 3090
+  gt_registered:
+    DEV: false
+    VAL: false
+  qa_map: .\data\processed\qa\iter_001.html
+  postgis: written
+decision: NOT_EVALUATED — AGENT-DECIDED, pending JC review

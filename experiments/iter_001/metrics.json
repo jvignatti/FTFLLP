@@ -1,0 +1,27 @@
+{
+  "iter_id": "iter_001",
+  "random_seed": 42,
+  "benchmark": null,
+  "run": {
+    "detection_cache_key": "eda379953c87a401",
+    "pole_detections": 5857,
+    "obs_by_method": {
+      "none": 4487,
+      "ground_plane": 1370
+    },
+    "base_truncated_frac": 0.0,
+    "assets": 328,
+    "assets_lit": 118,
+    "images_used": 1092,
+    "api_calls_this_run": 0,
+    "api_calls_cumulative_month": 1092,
+    "runtime_s": 8.0,
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gt_registered": {
+      "DEV": false,
+      "VAL": false
+    },
+    "qa_map": ".\\data\\processed\\qa\\iter_001.html",
+    "postgis": "written"
+  }
+}
