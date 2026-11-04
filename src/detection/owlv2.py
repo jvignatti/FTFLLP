@@ -74,13 +74,18 @@ def detect_poles(model: OWLv2, images: list[Image.Image], cfg: dict) -> list[lis
     return out
 
 
-def luminaire_crop(bbox, W: int, H: int, top_frac: float = 0.40, expand_frac: float = 0.60):
-    """'top 40% of pole bbox, expanded 60% horizontally' (width x 1.6, centred)."""
+def luminaire_crop(bbox, W: int, H: int, crop_cfg: dict):
+    """Upper part of the pole bbox, centred, width per crop_cfg (OD-011)."""
     x0, y0, x1, y1 = bbox
     w, h = x1 - x0, y1 - y0
     cx = (x0 + x1) / 2
-    hw = w * (1 + expand_frac) / 2
-    return (max(0, int(cx - hw)), max(0, int(y0)), min(W, int(np.ceil(cx + hw))), min(H, int(np.ceil(y0 + top_frac * h))))
+    k, _, basis = crop_cfg["width_rule"].partition("x_bbox_")
+    if basis not in ("width", "height"):
+        raise ValueError(f"bad crop width_rule {crop_cfg['width_rule']!r}")
+    cw = float(k) * (w if basis == "width" else h)
+    hw = max(cw, w) / 2
+    return (max(0, int(cx - hw)), max(0, int(y0)), min(W, int(np.ceil(cx + hw))),
+            min(H, int(np.ceil(y0 + crop_cfg["top_frac"] * h))))
 
 
 def classify_luminaires(model: OWLv2, image: Image.Image, poles: list[dict], cfg: dict) -> list[dict]:
@@ -90,7 +95,7 @@ def classify_luminaires(model: OWLv2, image: Image.Image, poles: list[dict], cfg
     W, H = image.size
     crops, boxes = [], []
     for p in poles:
-        cb = luminaire_crop(p["bbox"], W, H)
+        cb = luminaire_crop(p["bbox"], W, H, c["crop"])
         if cb[2] - cb[0] < 2 or cb[3] - cb[1] < 2:
             cb = (int(p["bbox"][0]), int(p["bbox"][1]), int(np.ceil(p["bbox"][2])), int(np.ceil(p["bbox"][3])))
         crops.append(image.crop(cb))

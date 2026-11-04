@@ -21,7 +21,7 @@ def consolidate(obs: pd.DataFrame, dedup_cfg: dict, luminaire_threshold: float) 
         return pd.DataFrame(columns=cols)
     labels = DBSCAN(eps=dedup_cfg["eps_m"], min_samples=dedup_cfg["min_samples"]).fit_predict(o[["x", "y"]])
     o["cluster"] = labels
-    tri_w = float(dedup_cfg.get("triangulation_weight", 2.0))
+    tri_w = float(dedup_cfg["triangulated_weight"])
     rows = []
     for k, g in o[o.cluster >= 0].groupby("cluster", sort=True):
         w = g.pole_score.to_numpy() * np.where(g.method == "triangulation", tri_w, 1.0)

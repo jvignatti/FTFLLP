@@ -33,9 +33,17 @@ class HardStop(RuntimeError):
     pass
 
 
-def plan() -> dict:
+class AwaitingJC(HardStop):
+    """Not a kill-switch stop: the run pauses until JC records a decision."""
+
+
+def _plan_doc() -> dict:
     with open(CONFIG_DIR / "iteration_plan.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)["iterations"]
+        return yaml.safe_load(f)
+
+
+def plan() -> dict:
+    return _plan_doc()["iterations"]
 
 
 def isolation_test() -> None:
@@ -55,6 +63,10 @@ def _guards(iter_id: str, cfgs: dict) -> list[dict]:
     for h in hist:
         if "HARD_STOP" in str(h.get("kill_switch_verdict", "")):
             raise HardStop(f"{h['iter_id']} recorded a hard stop: {h['kill_switch_verdict']}")
+    gate = (_plan_doc().get("gates") or {}).get(iter_id)
+    if gate and gate.get("status") == "pending":
+        raise AwaitingJC(f"{iter_id} gated on {gate['od']}: {gate['reason']} "
+                         "(JC sets gates.%s.status in config/iteration_plan.yaml)" % iter_id)
     expected = [f"iter_{i:03d}" for i in range(1, num)]
     missing = [e for e in expected if e not in done]
     if missing:
@@ -78,9 +90,11 @@ def _select(entry: dict, rows: list[dict], floor: float) -> int:
         return 0
     rule = entry["select"]
     if rule == "max_recall_subject_to_precision_floor":
+        # Pre-registered (iteration_plan.yaml): highest VAL luminaire recall with precision >= floor;
+        # exact recall tie -> HIGHER threshold value (fewer FPs at equal recall).
         ok = [i for i, r in enumerate(rows) if (r["precision"] or 0) >= floor]
-        pool = ok or list(range(len(rows)))
-        return max(pool, key=lambda i: ((rows[i]["recall"] or 0), (rows[i]["precision"] or 0), -i))
+        pool = ok or list(range(len(rows)))   # none meet floor -> decision rejects on constraint
+        return max(pool, key=lambda i: ((rows[i]["recall"] or 0), float(rows[i]["value"])))
     if rule == "max_f1":
         return max(range(len(rows)), key=lambda i: ((rows[i]["f1"] or 0), (rows[i]["recall"] or 0), -i))
     raise ValueError(rule)
@@ -117,9 +131,11 @@ def _snapshot(iter_id, entry, cfgs, chosen_value, pred_id, man_hash, corridor_ha
                       "nms_iou": d["level_1"]["stage_1_pole"]["nms_iou"],
                       "min_bbox_height_px": d["level_1"]["stage_1_pole"]["min_bbox_height_px"],
                       "luminaire_threshold": d["level_1"]["stage_2_luminaire"]["luminaire_threshold"],
-                      "luminaire_queries": d["level_1"]["stage_2_luminaire"]["queries"]},
+                      "luminaire_queries": d["level_1"]["stage_2_luminaire"]["queries"],
+                      "luminaire_crop": d["level_1"]["stage_2_luminaire"]["crop"]},
         "geolocation": {"method": g["method"], "camera_height_m": g["camera"]["height_m"],
-                        "base_pixel": g["ground_plane"]["base_pixel"], "triangulation": g["triangulation"]},
+                        "base_pixel": g["ground_plane"]["base_pixel"], "triangulation": g["triangulation"],
+                        "triangulated_weight": g["dedup"]["triangulated_weight"]},
         "dedup": g["dedup"],
         "evaluation": {k: cfgs["evaluation"]["matching"][k] for k in ("match_radius_m", "corridor_buffer_m")},
         "run_info": run_info,

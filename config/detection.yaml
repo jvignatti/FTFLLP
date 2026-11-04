@@ -16,7 +16,14 @@ level_1:
     nms_iou: 0.5
     min_bbox_height_px: 40
   stage_2_luminaire:
-    crop: "top 40% of pole bbox, expanded 60% horizontally"
+    # Spec text: "top 40% of pole bbox, expanded 60% horizontally" (ambiguous, OD-011).
+    # width_rule "<k>x_bbox_width" | "<k>x_bbox_height"; one key, so changing the rule is one change.
+    #   (a) "1.6x_bbox_width"  -> crop width = 1.6 x pole bbox width   (current)
+    #   (b) "0.6x_bbox_height" -> crop width = 0.6 x pole bbox height  (candidate iteration, OD-011)
+    # Crop is centred on the pole bbox and never narrower than it.
+    crop:
+      top_frac: 0.40
+      width_rule: "1.6x_bbox_width"
     queries: ["street light", "street lamp fixture", "cobra head light"]
     luminaire_threshold: 0.15
 

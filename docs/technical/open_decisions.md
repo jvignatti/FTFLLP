@@ -87,3 +87,23 @@
 3. Positional accuracy is unknown (`DEVPREC` empty). Check it against JC's DEV points before trusting it for localization metrics.
 4. GMP-owned poles only. City-owned metal standards and other utilities' poles are missing, so pole-stage recall against this layer alone is a lower bound on coverage.
 **Owner:** JC
+
+## OD-011 — Luminaire crop width
+
+**Status:** OPEN — raised 2026-11-04 by JC (JC asked for "OD-007"; renumbered because OD-007 is the closed GSV-storage decision and OD-010 is the GMP layer)
+**Context:** Spec said "expanded 60% horizontally"; implemented as 1.6× pole bbox width. In the image, a pole is often only 10–20 px wide, while a cobra-head arm reaches 2–3 m out from the pole. If OWLv2's box covers only the shaft, a crop 1.6× its width never reaches the fixture. Every arm-mounted light would then show up as `missed_luminaire`, which looks like a threshold problem but isn't. Arm length in the image scales with pole height, not shaft thickness.
+**Options:** (a) keep 1.6× width (`width_rule: "1.6x_bbox_width"`, current); (b) width = 0.6 × pole bbox height, centred (`width_rule: "0.6x_bbox_height"`).
+**Decision rule:** if `missed_luminaire` dominates the iter_001/002 FN review and 3–4 DEV crops show the fixture cut off, run (b) as the next single-change iteration, ahead of the threshold sweep. Sweeping thresholds on crops that can't contain the fixture would be wasted work.
+**Enforcement:** `config/iteration_plan.yaml` → `gates.iter_003.status: pending`. The runner pauses before iter_003 (a pause, not a kill-switch stop) until JC sets `cleared` or inserts the ready-made candidate entry from that gate.
+**Related:** OD-012. The wide "lamp post" boxes seen in the smoke test cover the arm, so the crop question depends on which box survives.
+**Owner:** JC
+
+## OD-012 — Nested pole boxes survive NMS
+
+**Status:** OPEN — raised 2026-11-04
+**Finding:** JC suspected NMS ran per text query. Checked: it does **not**. Each OWLv2 box takes its max-scoring query, and a single class-agnostic NMS (IoU 0.5) runs over all boxes (`src/detection/owlv2.py`, `detect_poles`). On 4 synthetic smoke images, every pole kept two boxes: a wide "lamp post" box (≈100 px, shaft + arm + fixture, score ≈0.6) and a narrow shaft box (≈14 px, "utility pole"/"street light pole", score ≈0.2). IoU was 0.11–0.13, while 82–92% of the narrow box lay inside the wide one. IoU-NMS cannot suppress nested boxes of very different widths.
+**So:** not a bug and not a protocol deviation. The code does what the spec says, and no baseline needs a rerun (nothing has been evaluated yet).
+**Side effects (JC):** inflated `n_observations`; two slightly different base pixels pull the merged location; at eps 3 m (iter_005) pairs may stop merging and appear as `fp_duplicate`. **Also seen:** the wide box's bottom-centre is the middle of pole+arm, ≈44 px off the shaft. That is ≈5° of azimuth, ≈1.3 m lateral error at 15 m. iter_004 (SAM 2 mask bottom) partly addresses this.
+**Candidate single change (not scheduled):** containment suppression: drop a box when ≥ X% of it lies inside a higher-scoring box (intersection over smaller area). This changes detection behaviour, so it is an iteration with its own accept/reject.
+**Caveat:** synthetic images only; check the box-pair rate on real iter_001 detections.
+**Owner:** JC

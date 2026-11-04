@@ -6,6 +6,22 @@ notes: >
   and count as one iteration. Sweep value lists fixed here BEFORE any result exists.
   Accepted changes are appended to config/accepted_overrides.yaml (base YAMLs stay untouched).
 
+gates:
+  # The runner pauses (not a kill-switch stop) before a gated iteration while status is "pending".
+  iter_003:
+    od: OD-011
+    reason: >
+      Luminaire crop may exclude arm-mounted fixtures. Before the threshold sweep, JC checks the
+      iter_001/002 FN review; if missed_luminaire dominates and 3-4 DEV crops show the fixture cut off,
+      insert the crop change (below) as iter_003 and renumber; otherwise set status to cleared.
+    status: pending          # pending | cleared
+    candidate_iteration:     # ready to insert if OD-011 resolves to (b)
+      change: "luminaire crop width: 1.6 x pole bbox width -> 0.6 x pole bbox height (OD-011 b)"
+      kind: set
+      key: detection.level_1.stage_2_luminaire.crop.width_rule
+      value: "0.6x_bbox_height"
+      target: recall
+
 iterations:
   iter_001:
     change: "baseline: Level 1 OWLv2 two-stage, ground-plane range h=2.5 m, DBSCAN eps 5 m"
@@ -23,8 +39,10 @@ iterations:
     change: "luminaire threshold sweep; choose max VAL recall subject to precision floor"
     kind: sweep
     key: detection.level_1.stage_2_luminaire.luminaire_threshold
-    values: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30]
+    values: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30]   # pre-registered 2026-11-04, before any result
     select: max_recall_subject_to_precision_floor
+    # Selection rule (pre-registered 2026-11-04): highest VAL luminaire recall among thresholds with
+    # VAL precision >= evaluation.constraints.precision_floor (0.50). Exact recall tie -> higher threshold.
     target: recall
 
   iter_004:

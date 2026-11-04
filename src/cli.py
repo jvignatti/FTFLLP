@@ -138,6 +138,10 @@ def cmd_run_iter(a, iters=None):
         try:
             r = run_iteration(it, use_db=not a.no_db)
         except HardStop as e:
+            from src.pipeline.iterate import AwaitingJC
+            if isinstance(e, AwaitingJC):
+                print(f"PAUSED before {it} — waiting on JC: {e}")
+                return
             print(f"HARD STOP before/at {it}: {e}")
             _commit(f"{it}: hard stop — {str(e).splitlines()[0][:120]}", a.push)
             return

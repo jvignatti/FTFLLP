@@ -3,7 +3,7 @@ import pandas as pd
 from src.dedup.dbscan import consolidate
 
 CFG = {"algorithm": "dbscan", "eps_m": 5, "min_samples": 1, "location": "score_weighted_mean",
-       "triangulation_weight": 2.0, "has_luminaire_rule": "any_member_above_threshold"}
+       "triangulated_weight": 2.0, "has_luminaire_rule": "any_member_above_threshold"}
 
 
 def _obs(points, lum=(0.3,), method="ground_plane"):
@@ -44,3 +44,12 @@ def test_unlocated_observations_dropped():
     o = _obs([(0, 0), (1, 0)])
     o.loc[1, "method"] = "none"
     assert consolidate(o, CFG, 0.15).iloc[0].n_observations == 1
+
+
+def test_luminaire_crop_width_rules():
+    from src.detection.owlv2 import luminaire_crop
+    pole = (300, 100, 314, 450)          # 14 px wide, 350 px tall
+    a = luminaire_crop(pole, 640, 640, {"top_frac": 0.40, "width_rule": "1.6x_bbox_width"})
+    b = luminaire_crop(pole, 640, 640, {"top_frac": 0.40, "width_rule": "0.6x_bbox_height"})
+    assert 22 <= a[2] - a[0] <= 24 and 210 <= b[2] - b[0] <= 212
+    assert a[1] == b[1] == 100 and a[3] == b[3] == 240

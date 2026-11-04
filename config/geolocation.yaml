@@ -23,5 +23,5 @@ dedup:
   eps_m: 5
   min_samples: 1
   location: "score_weighted_mean"
-  triangulation_weight: 2.0          # weight multiplier for triangulated members (design §3.6 "weighted above single-view"); fixed before iter_001
+  triangulated_weight: 2.0           # CC-chosen value (design only says "weighted above single-view"); inert until triangulation runs (iter_002); recorded in every snapshot; testable later as one change
   has_luminaire_rule: "any_member_above_threshold"
