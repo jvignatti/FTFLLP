@@ -107,3 +107,23 @@
 **Candidate single change (not scheduled):** containment suppression: drop a box when ≥ X% of it lies inside a higher-scoring box (intersection over smaller area). This changes detection behaviour, so it is an iteration with its own accept/reject.
 **Caveat:** synthetic images only; check the box-pair rate on real iter_001 detections.
 **Owner:** JC
+
+---
+
+### Decisions recorded 2026-11-04 (after JC's iter_001 QA-map review)
+
+**OD-010 → DECIDED by JC: GMP is a pipeline verifier, not ground truth.** JC: GMP poles should "drag" the points the inference finds, while detections can still challenge GMP when they are inconsistent, and GMP should help tune the geometry ("learn how to approximate coordinates from the pictures").
+- Implementation: `src/priors/` (poles + lines within 30 m, hashed under `priors`); `geolocation.gmp_prior` (snap ≤ 10 m, merge, `challenge` / `gmp_position_challenged` flags); camera-height calibration from GMP-verified sightings.
+- **Consequence:** GMP can never be ground truth. GT positions must come from aerial (VCGI ortho), field, posted references or `gsv_visual`, never copied from GMP. The GT guide is updated accordingly. Scoring against GMP is reported only as "GMP agreement".
+- GMP lines: their vertices are pole positions, so they carry the same constraint. Fetched (14 features), not yet used.
+- Corridor snapshot: 99 GMP poles within 30 m (DIST 81, SEC 10, STUB 7, TRANS 1; no ORN). City-owned standards are not in GMP and are the expected `challenge` assets.
+
+**OD-011 → DECIDED by JC: option (b), 0.6 × pole bbox height, runs as iter_003** (approved reorder). JC's 21 reference screenshots show the fixture at the end of an arm on every pole.
+
+## OD-013 — Reference screenshots as Stage-2 exemplars
+
+**Status:** OPEN — raised 2026-11-04
+**Context:** JC added 21 Street View screenshots of lit poles to `data/raw/T1-ml/` (gitignored) so the system can "learn what to look for". OWLv2 supports image-guided queries, so they can serve as exemplars without fine-tuning.
+**Constraint:** JC says the set is mixed: some are on this corridor (VAL), some from other towns. Using corridor screenshots would give the pipeline point-level knowledge of VAL (02 §8).
+**Decision needed:** JC moves the corridor screenshots to `data/raw/T1-ml/corridor/` (kept out) and confirms none come from a future benchmark town. The rest can then be an exemplar iteration. They also need a licence note: they are GSV-derived, local only, deleted with the imagery at the end of Phase 1.
+**Owner:** JC

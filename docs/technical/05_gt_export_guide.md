@@ -34,7 +34,8 @@ One point per **pole**, at the **pole base**, not at the fixture. Wall/building 
 | `notes` | text | optional |
 
 - `source` matters: points confirmed only from Street View (`gsv_visual`) are reported separately (OD-008).
-- GMP poles (OD-010) come in as `source = utility_record`. Filter the GMP layer to the 30 m buffer in ArcGIS; CC never downloads it. Its positional accuracy is unknown, so check a few GMP poles against your DEV points.
+- **Do not copy GMP poles into GT** (OD-010, decided 2026-11-04). GMP is now a pipeline input (the verifier), so GT built from GMP would score the pipeline against its own input. Place each GT point from the **VCGI orthophoto** (`aerial`; OrthoFinder / opendata imagery, or the QA map's VCGI layer), from the field, or from Street View (`gsv_visual`). Seeing GMP while you work is fine; copying its coordinates is not.
+- `utility_record` is reserved for a utility list that is **not** GMP's open layer (e.g. a Public Works or GMP streetlight billing list).
 - The 2019-07 imagery stretch (250–450 m from the Berlin St end) may predate changes; note anything you know changed there.
 
 ## 4. DEV vs VAL

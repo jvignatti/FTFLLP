@@ -22,3 +22,14 @@ Recorded at JC's request, so these choices are visible parameters, not hidden on
 - **Result (VAL):** recall —, precision —, median — m, P90 — m
 - **Decision:** NOT_EVALUATED — GT not registered. AGENT-DECIDED, pending JC review.
 - **Seed / manifest / git:** 42 / 7f07be77a55b / 7f80c2cb80
+
+## JC review of iter_001 + reorder — 2026-11-04
+
+- **JC QA-map review:** assets 1, 49, 243, 323 are poles without a luminaire but were called lit; several positions are too far from where the poles are.
+- **CC diagnosis:**
+  - Stage 2 takes the best "street light" match anywhere in the crop. Bare pole tops, crossarms and a transformer scored 0.20–0.27, above the 0.15 threshold.
+  - Positions: median asset offset from the centreline is 12.8 m (125/328 beyond 15 m), and 136 single-sighting assets have a median offset of 16 m. Only 13% of sightings are under 10 m range.
+  - GMP-verified sightings imply a camera height of about 2.0 m, not 2.5 m.
+  - The geometry code passes its independent tests, so this is not a coordinate bug.
+- **JC decisions:** reorder iter_002–005 (distractors, crop height, pole shape, range 15 m); GMP as verifier (OD-010); crop (b) as iter_003 (OD-011). Previous iter_002–005 deferred with their pre-registered values.
+- **Pre-GT exploration (explore_001):** each change run as iter_001 + one change, GMP-agreement diagnostics only, no decisions until GT exists.

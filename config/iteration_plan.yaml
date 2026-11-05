@@ -6,21 +6,20 @@ notes: >
   and count as one iteration. Sweep value lists fixed here BEFORE any result exists.
   Accepted changes are appended to config/accepted_overrides.yaml (base YAMLs stay untouched).
 
+reordered:
+  by: JC
+  date: "2026-11-04"
+  reason: >
+    JC's iter_001 QA-map review (assets 1, 49, 243, 323: pole tops/crossarms/transformers called lit;
+    positions too far from the road). Stage 2 and far-range positions are the main problems, so they go
+    first. The previous iter_002-005 (triangulation, threshold sweep, SAM 2, eps) move to the next session
+    with their pre-registered values unchanged (see `deferred`).
+
 gates:
-  # The runner pauses (not a kill-switch stop) before a gated iteration while status is "pending".
   iter_003:
     od: OD-011
-    reason: >
-      Luminaire crop may exclude arm-mounted fixtures. Before the threshold sweep, JC checks the
-      iter_001/002 FN review; if missed_luminaire dominates and 3-4 DEV crops show the fixture cut off,
-      insert the crop change (below) as iter_003 and renumber; otherwise set status to cleared.
-    status: pending          # pending | cleared
-    candidate_iteration:     # ready to insert if OD-011 resolves to (b)
-      change: "luminaire crop width: 1.6 x pole bbox width -> 0.6 x pole bbox height (OD-011 b)"
-      kind: set
-      key: detection.level_1.stage_2_luminaire.crop.width_rule
-      value: "0.6x_bbox_height"
-      target: recall
+    status: cleared          # JC approved the crop change as iter_003 (OD-011 -> option b)
+    reason: "Resolved by JC's reorder: the crop change runs as iter_003, before any threshold sweep."
 
 iterations:
   iter_001:
@@ -29,30 +28,62 @@ iterations:
     target: recall
 
   iter_002:
-    change: "geolocation.method: ground_plane -> triangulation (fallback ground_plane)"
+    change: "Stage 2: luminaire must beat distractor queries (crossarm, transformer, insulator, pole top)"
     kind: set
-    key: geolocation.method
-    value: triangulation
-    target: localization
+    key: detection.level_1.stage_2_luminaire.distractor_queries
+    value: ["utility pole crossarm", "electrical transformer", "power line insulator", "top of a wooden utility pole"]
+    target: recall
 
   iter_003:
-    change: "luminaire threshold sweep; choose max VAL recall subject to precision floor"
-    kind: sweep
-    key: detection.level_1.stage_2_luminaire.luminaire_threshold
-    values: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30]   # pre-registered 2026-11-04, before any result
-    select: max_recall_subject_to_precision_floor
-    # Selection rule (pre-registered 2026-11-04): highest VAL luminaire recall among thresholds with
-    # VAL precision >= evaluation.constraints.precision_floor (0.50). Exact recall tie -> higher threshold.
+    change: "luminaire crop width: 1.6x pole bbox width -> 0.6x pole bbox height (OD-011 b)"
+    kind: set
+    key: detection.level_1.stage_2_luminaire.crop.width_rule
+    value: "0.6x_bbox_height"
     target: recall
 
   iter_004:
-    change: "geolocation.ground_plane.base_pixel: bbox_bottom_center -> sam2_mask_bottom"
+    change: "drop pole boxes wider than 0.5x their height"
     kind: set
+    key: detection.level_1.stage_1_pole.max_width_to_height
+    value: 0.5
+    target: recall
+
+  iter_005:
+    change: "ground-plane max range 30 m -> 15 m"
+    kind: set
+    key: geolocation.ground_plane.max_range_m
+    value: 15
+    target: localization
+
+deferred:   # next session, order to be confirmed by JC; values pre-registered 2026-11-04
+  gmp_verifier:
+    change: "GMP verifier: snap assets within 10 m onto GMP poles (OD-010)"
+    key: geolocation.gmp_prior.enabled
+    value: true
+    target: localization
+  camera_height:
+    change: "camera height 2.5 -> 2.0 m (GMP-implied, OD-005)"
+    key: geolocation.camera.height_m
+    value: 2.0
+    target: localization
+  triangulation:
+    change: "geolocation.method: ground_plane -> triangulation (fallback ground_plane)"
+    key: geolocation.method
+    value: triangulation
+    target: localization
+  threshold_sweep:
+    change: "luminaire threshold sweep; choose max VAL recall subject to precision floor"
+    kind: sweep
+    key: detection.level_1.stage_2_luminaire.luminaire_threshold
+    values: [0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30]
+    select: max_recall_subject_to_precision_floor   # tie -> higher threshold
+    target: recall
+  sam2_base:
+    change: "geolocation.ground_plane.base_pixel: bbox_bottom_center -> sam2_mask_bottom"
     key: geolocation.ground_plane.base_pixel
     value: sam2_mask_bottom
     target: localization
-
-  iter_005:
+  dedup_eps:
     change: "dedup eps sweep 3/5/8 m; choose by VAL F1"
     kind: sweep
     key: geolocation.dedup.eps_m
