@@ -6,5 +6,9 @@
   "ground_truth": {},
   "manifests": {
     "montpelier_main": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9"
+  },
+  "priors": {
+    "gmp_poles": "f212ad70e40ff3d594b6315b08e2df0269e76c37b6f2edef659d9ffe12a33d51",
+    "gmp_lines": "872632823d460c2245796edacec59210fe9350c258b92ab374b5c80d2fb17a1f"
   }
 }

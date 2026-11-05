@@ -168,6 +168,11 @@ def cmd_qa_map(a):
     print(rebuild_qa_map(a.iter))
 
 
+def cmd_explore(a):
+    from src.pipeline.explore import run
+    run(a.id)
+
+
 def cmd_run_session(a):
     cmd_run_iter(a, iters=[f"iter_{i:03d}" for i in range(1, 6)])
 
@@ -180,6 +185,9 @@ def main(argv=None):
     sp.add_parser("register-corridor").set_defaults(f=cmd_register_corridor)
     sp.add_parser("register-gt").set_defaults(f=cmd_register_gt)
     sp.add_parser("plan-manifest").set_defaults(f=cmd_plan_manifest)
+    e = sp.add_parser("explore", help="pre-GT candidates from config/candidates.yaml (no API calls)")
+    e.add_argument("--id", default="explore_001")
+    e.set_defaults(f=cmd_explore)
     q = sp.add_parser("qa-map", help="re-render an iteration's QA map (no API calls)")
     q.add_argument("iter")
     q.set_defaults(f=cmd_qa_map)

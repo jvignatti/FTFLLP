@@ -1,0 +1,40 @@
+version: "1.0"
+created: "2026-11-04"
+notes: >
+  Pre-GT exploration (explore_001). Each candidate = iter_001 config + exactly ONE change.
+  Candidates are NOT iterations: no accept/reject (that needs JC's ground truth). They are compared
+  against iter_001 with GMP-agreement diagnostics (GMP is a pipeline input per OD-010, not GT).
+  C1-C4 are the JC-approved order for official iter_002-005; C5-C6 follow JC's GMP-verifier decision.
+baseline: iter_001
+
+candidates:
+  C1_distractors:
+    change: "Stage 2: luminaire must beat distractor queries on the same box"
+    key: detection.level_1.stage_2_luminaire.distractor_queries
+    value: ["utility pole crossarm", "electrical transformer", "power line insulator", "top of a wooden utility pole"]
+    targets: "FP luminaires on bare pole tops / crossarms / transformers (JC review: assets 1, 49, 243, 323)"
+  C2_crop_height:
+    change: "luminaire crop width 1.6x pole bbox width -> 0.6x pole bbox height (OD-011 b)"
+    key: detection.level_1.stage_2_luminaire.crop.width_rule
+    value: "0.6x_bbox_height"
+    targets: "arm-mounted fixtures outside narrow crops (JC screenshots T1-ml)"
+  C3_pole_shape:
+    change: "drop pole boxes wider than 0.5x their height"
+    key: detection.level_1.stage_1_pole.max_width_to_height
+    value: 0.5
+    targets: "non-pole boxes (up to 588 px wide) feeding positions"
+  C4_range15:
+    change: "ground-plane max range 30 m -> 15 m"
+    key: geolocation.ground_plane.max_range_m
+    value: 15
+    targets: "far sightings: base-pixel error grows with range squared"
+  C5_gmp_verifier:
+    change: "GMP verifier: snap assets within 10 m onto GMP poles, flag challenges"
+    key: geolocation.gmp_prior.enabled
+    value: true
+    targets: "duplicates and position error near known poles (OD-010)"
+  C6_height_2m:
+    change: "camera height 2.5 m -> 2.0 m (implied by GMP-verified sightings in iter_001, OD-005)"
+    key: geolocation.camera.height_m
+    value: 2.0
+    targets: "systematic outward range bias"

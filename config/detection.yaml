@@ -15,6 +15,7 @@ level_1:
     score_threshold: 0.10
     nms_iou: 0.5
     min_bbox_height_px: 40
+    max_width_to_height: null      # null = off (iter_001). Candidate: 0.5 drops boxes that are not pole-shaped
   stage_2_luminaire:
     # Spec text: "top 40% of pole bbox, expanded 60% horizontally" (ambiguous, OD-011).
     # width_rule "<k>x_bbox_width" | "<k>x_bbox_height"; one key, so changing the rule is one change.
@@ -25,6 +26,9 @@ level_1:
       top_frac: 0.40
       width_rule: "1.6x_bbox_width"
     queries: ["street light", "street lamp fixture", "cobra head light"]
+    # Distractors (candidate C1): a box counts as luminaire only if its best luminaire-query score beats its
+    # best distractor score. [] = off (iter_001 behaviour: max luminaire score anywhere in the crop).
+    distractor_queries: []
     luminaire_threshold: 0.15
 
 level_2:

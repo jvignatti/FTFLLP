@@ -25,3 +25,10 @@ dedup:
   location: "score_weighted_mean"
   triangulated_weight: 2.0           # CC-chosen value (design only says "weighted above single-view"); inert until triangulation runs (iter_002); recorded in every snapshot; testable later as one change
   has_luminaire_rule: "any_member_above_threshold"
+
+gmp_prior:                         # OD-010 (JC 2026-11-04): GMP poles as verifier. Pipeline INPUT => never GT.
+  enabled: false                   # false = iter_001 behaviour
+  snap_radius_m: 10
+  challenge_min_panos: 3
+  challenge_offset_m: 5
+

@@ -48,7 +48,7 @@ def _thumb(path, bbox) -> str:
 
 
 def write_qa_map(iter_id: str, assets: pd.DataFrame, obs: pd.DataFrame, manifest: pd.DataFrame,
-                 panos: pd.DataFrame, crs: str, line=None) -> str:
+                 panos: pd.DataFrame, crs: str, line=None, gmp_poles: pd.DataFrame | None = None) -> str:
     out = DATA_PROCESSED / "qa" / f"{iter_id}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     plon, plat = to_geo(panos.x.values, panos.y.values, crs)
@@ -65,6 +65,14 @@ def write_qa_map(iter_id: str, assets: pd.DataFrame, obs: pd.DataFrame, manifest
     for la, lo, pid in zip(plat, plon, panos.pano_id):
         folium.CircleMarker([la, lo], radius=2, color="#888", fill=True, tooltip=pid).add_to(pg)
     pg.add_to(fmap)
+    if gmp_poles is not None and len(gmp_poles):
+        gg = folium.FeatureGroup("GMP poles (prior, OD-010)")
+        glon, glat = to_geo(gmp_poles.x.values, gmp_poles.y.values, crs)
+        for la, lo, r in zip(glat, glon, gmp_poles.itertuples()):
+            folium.RegularPolygonMarker([la, lo], number_of_sides=4, radius=6, color="#111", weight=2,
+                                        fill=False, tooltip=f"GMP {r.gmp_id} {r.POLEUSE} {r.POLEMAT or ''} h{r.POLEHEIGHT}"
+                                        ).add_to(gg)
+        gg.add_to(fmap)
     paths = manifest.set_index("image_id").local_path
     by_obs = obs.set_index("obs_id")
     lit, unlit = folium.FeatureGroup("has_luminaire"), folium.FeatureGroup("pole only")
@@ -81,7 +89,11 @@ def write_qa_map(iter_id: str, assets: pd.DataFrame, obs: pd.DataFrame, manifest
                 html += f"<br><img src='data:image/jpeg;base64,{img}'><br><small>image {int(d.image_id)}</small>"
             except Exception:
                 pass
+        status = getattr(a, "gmp_status", None)
+        if isinstance(status, str):
+            html += f"<br><b>GMP:</b> {status}" + (f" (pole {a.gmp_id}, {a.merged_assets} merged, detections {a.detection_offset_m} m off)" if a.gmp_id >= 0 else "")
         folium.CircleMarker([lat, lon], radius=5, color="#e8a200" if a.has_luminaire else "#3070c0",
+                            weight=3 if status == "challenge" else 1,
                             fill=True, fill_opacity=0.9, popup=folium.Popup(html, max_width=260)
                             ).add_to(lit if a.has_luminaire else unlit)
     lit.add_to(fmap)

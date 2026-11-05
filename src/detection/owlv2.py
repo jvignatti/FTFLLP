@@ -68,6 +68,8 @@ def detect_poles(model: OWLv2, images: list[Image.Image], cfg: dict) -> list[lis
             x0, y0, x1, y1 = max(0, bb[0]), max(0, bb[1]), min(W, bb[2]), min(H, bb[3])
             if y1 - y0 < c["min_bbox_height_px"]:
                 continue
+            if c.get("max_width_to_height") and (x1 - x0) > c["max_width_to_height"] * (y1 - y0):
+                continue
             dets.append({"bbox": [x0, y0, x1, y1], "score": s, "query": c["queries"][qi],
                          "base_truncated": y1 >= H - 1})
         out.append(dets)
@@ -100,13 +102,17 @@ def classify_luminaires(model: OWLv2, image: Image.Image, poles: list[dict], cfg
             cb = (int(p["bbox"][0]), int(p["bbox"][1]), int(np.ceil(p["bbox"][2])), int(np.ceil(p["bbox"][3])))
         crops.append(image.crop(cb))
         boxes.append(cb)
+    lum_q, dis_q = list(c["queries"]), list(c.get("distractor_queries") or [])
     res = []
-    for (xyxy, probs), cb in zip(model.raw(crops, c["queries"]), boxes):
-        flat = probs.max(-1).values
+    for (xyxy, probs), cb in zip(model.raw(crops, lum_q + dis_q), boxes):
+        lum = probs[:, :len(lum_q)]
+        flat = lum.max(-1).values
+        if dis_q:   # a box only counts if a luminaire query beats every distractor on that box
+            flat = torch.where(flat > probs[:, len(lum_q):].max(-1).values, flat, torch.zeros_like(flat))
         n = int(flat.argmax())
-        q = int(probs[n].argmax())
+        q = int(lum[n].argmax())
         bb = xyxy[n].tolist()
-        res.append({"score": float(flat[n]), "query": c["queries"][q],
+        res.append({"score": float(flat[n]), "query": lum_q[q],
                     "bbox": [bb[0] + cb[0], bb[1] + cb[1], bb[2] + cb[0], bb[3] + cb[1]], "crop": list(cb)})
     return res
 

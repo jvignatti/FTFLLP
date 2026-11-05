@@ -33,6 +33,9 @@ def effective_configs() -> dict:
 def detection_key(cfgs: dict, manifest_hash: str) -> str:
     d = copy.deepcopy(cfgs["detection"]["level_1"])
     d["stage_2_luminaire"].pop("luminaire_threshold", None)   # applied at dedup, not detection
+    for st in ("stage_1_pole", "stage_2_luminaire"):          # switches left "off" don't change the key,
+        for k in [k for k, v in d[st].items() if v is None or v == []]:   # so iter_001's cache stays valid
+            d[st].pop(k)
     return sha256_obj({"l1": d, "seed": cfgs["detection"]["random_seed"], "manifest": manifest_hash})
 
 
@@ -81,6 +84,10 @@ def run_stages(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str, panos: pd
         obs["obs_id"] = obs.det_key
     lum_t = cfgs["detection"]["level_1"]["stage_2_luminaire"]["luminaire_threshold"]
     assets = consolidate(obs, cfgs["geolocation"]["dedup"], lum_t)
+    gp = cfgs["geolocation"].get("gmp_prior") or {}
+    if gp.get("enabled"):
+        from src.priors import gmp, verify
+        assets = verify.snap(assets, gmp.load_poles(cfgs["sampling"]["crs"]["metric"]), gp)
     info = {
         "detection_cache_key": dkey, "pole_detections": len(det),
         "obs_by_method": obs.method.value_counts().to_dict() if len(obs) else {},
