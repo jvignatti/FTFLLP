@@ -1,0 +1,70 @@
+version: "1.0"
+created: "2026-11-06"
+id: chain_001
+notes: >
+  PROVISIONAL overnight chain requested by JC (2026-11-06): "revisit, re-create iterations, use my last
+  approvals, and run overnight". Official iterations need JC's ground truth, so each step here is decided
+  mechanically on PROXY metrics, with the rules below fixed BEFORE the run:
+    - light call: JC's audit labels (111 reviewed C5 predicted-lit poles; 27 accept / 51 no light /
+      22 not a pole / 11 can't tell), propagated to each step by matching sightings (same image, box IoU >= 0.7)
+    - poles / position: agreement with GMP poles (pipeline prior, OD-010; not GT)
+  The reviewed poles are treated as a held-out AUDIT set (OD-014 option b, AGENT-ASSUMED pending JC), so
+  they must be excluded from VAL when official evaluation runs.
+  Every step = previous ACCEPTED state + exactly one change. When GT exists, the official iterations
+  re-run this order with the CLAUDE.md kill switch.
+
+proxy_rules:
+  light_step:          # accept if all hold
+    min_f1_gain: 0.03                # proxy F1 = harmonic mean of label precision and label recall
+    max_lights_lost: 2               # of the 27 JC-accepted lights, at most 2 may stop being called lit
+    max_gmp_coverage_drop: 0.02
+  localization_step:
+    min_gmp_median_gain_m: 0.5       # median distance to nearest-matched GMP pole (pre-snap steps only)
+    max_gmp_coverage_drop: 0.02
+    max_lights_lost: 2
+  design_step:         # JC design decision (GMP verifier): applied unless a guard fails
+    max_gmp_coverage_drop: 0.02
+    max_lights_lost: 2
+
+steps:
+  S1_distractors:
+    approved: "JC 2026-11-04 (iter_002)"
+    kind: light_step
+    key: detection.level_1.stage_2_luminaire.distractor_queries
+    value: ["utility pole crossarm", "electrical transformer", "power line insulator", "top of a wooden utility pole"]
+  S2_crop_height:
+    approved: "JC 2026-11-04 (iter_003, OD-011 b)"
+    kind: light_step
+    key: detection.level_1.stage_2_luminaire.crop.width_rule
+    value: "0.6x_bbox_height"
+  S3_crop_above:
+    approved: "JC 2026-11-06 (image 939: fixture above a partial pole box)"
+    kind: light_step
+    key: detection.level_1.stage_2_luminaire.crop.extend_above_frac
+    sweep: [0.25, 0.5, 0.75, 1.0]
+    select: max_proxy_f1          # tie -> smaller extension
+  S4_pole_shape:
+    approved: "JC 2026-11-04 (iter_004)"
+    kind: light_step
+    key: detection.level_1.stage_1_pole.max_width_to_height
+    value: 0.5
+  S5_range15:
+    approved: "JC 2026-11-04 (iter_005)"
+    kind: localization_step
+    key: geolocation.ground_plane.max_range_m
+    value: 15
+  S6_height_2m:
+    approved: "OD-005 / OD-010 (GMP-implied camera height; JC: GMP for 'right location and tuning')"
+    kind: localization_step
+    key: geolocation.camera.height_m
+    value: 2.0
+  S7_gmp_verifier:
+    approved: "JC 2026-11-04 (OD-010)"
+    kind: design_step
+    key: geolocation.gmp_prior.enabled
+    value: true
+  S8_consensus:
+    approved: "JC 2026-11-06 (multi-angle agreement, 'use cautiously')"
+    kind: light_step
+    key: geolocation.dedup.has_luminaire_rule
+    value: consensus_2

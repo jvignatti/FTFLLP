@@ -33,9 +33,9 @@ def effective_configs() -> dict:
 def detection_key(cfgs: dict, manifest_hash: str) -> str:
     d = copy.deepcopy(cfgs["detection"]["level_1"])
     d["stage_2_luminaire"].pop("luminaire_threshold", None)   # applied at dedup, not detection
-    for st in ("stage_1_pole", "stage_2_luminaire"):          # switches left "off" don't change the key,
-        for k in [k for k, v in d[st].items() if v is None or v == []]:   # so iter_001's cache stays valid
-            d[st].pop(k)
+    for node in (d["stage_1_pole"], d["stage_2_luminaire"], d["stage_2_luminaire"].get("crop", {})):
+        for k in [k for k, v in node.items() if v is None or v == []]:   # switches left "off" don't change
+            node.pop(k)                                                    # the key: iter_001's cache stays valid
     return sha256_obj({"l1": d, "seed": cfgs["detection"]["random_seed"], "manifest": manifest_hash})
 
 

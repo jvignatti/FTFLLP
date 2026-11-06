@@ -50,6 +50,7 @@ def snap(assets: pd.DataFrame, gmp: pd.DataFrame, cfg: dict) -> pd.DataFrame:
         rows.append({
             "asset_key": int(g.asset_key.min()), "x": float(p.x), "y": float(p.y),
             "has_luminaire": bool(g.has_luminaire.any()), "luminaire_count": 1,
+            "n_lit_sightings": int(g.n_lit_sightings.sum()) if "n_lit_sightings" in g else None,
             "luminaire_score": float(g.luminaire_score.max()), "pole_score": float(g.pole_score.max()),
             "n_observations": int(g.n_observations.sum()), "n_panos": panos,
             "n_triangulated": int(g.n_triangulated.sum()),

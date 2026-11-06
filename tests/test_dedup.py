@@ -53,3 +53,20 @@ def test_luminaire_crop_width_rules():
     b = luminaire_crop(pole, 640, 640, {"top_frac": 0.40, "width_rule": "0.6x_bbox_height"})
     assert 22 <= a[2] - a[0] <= 24 and 210 <= b[2] - b[0] <= 212
     assert a[1] == b[1] == 100 and a[3] == b[3] == 240
+
+
+def test_consensus_rule_is_cautious():
+    cfg = dict(CFG, has_luminaire_rule="consensus_2")
+    two_one_lit = _obs([(0, 0), (2, 0)], lum=(0.4, 0.05))
+    assert not bool(consolidate(two_one_lit, cfg, 0.15).iloc[0].has_luminaire)
+    two_both_lit = _obs([(0, 0), (2, 0)], lum=(0.4, 0.3))
+    assert bool(consolidate(two_both_lit, cfg, 0.15).iloc[0].has_luminaire)
+    single = _obs([(0, 0)], lum=(0.4,))
+    assert bool(consolidate(single, cfg, 0.15).iloc[0].has_luminaire)
+
+
+def test_crop_extends_above_box():
+    from src.detection.owlv2 import luminaire_crop
+    pole = (100, 200, 150, 400)   # 200 px tall
+    c = luminaire_crop(pole, 640, 640, {"top_frac": 0.40, "width_rule": "1.6x_bbox_width", "extend_above_frac": 0.75})
+    assert c[1] == 50 and c[3] == 280

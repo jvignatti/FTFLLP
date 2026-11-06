@@ -185,6 +185,11 @@ def cmd_review_stats(a):
     print(json.dumps(summary(a.run), indent=2))
 
 
+def cmd_chain(a):
+    from src.pipeline.chain import run
+    run()
+
+
 def cmd_run_session(a):
     cmd_run_iter(a, iters=[f"iter_{i:03d}" for i in range(1, 6)])
 
@@ -200,6 +205,7 @@ def main(argv=None):
     e = sp.add_parser("explore", help="pre-GT candidates from config/candidates.yaml (no API calls)")
     e.add_argument("--id", default="explore_001")
     e.set_defaults(f=cmd_explore)
+    sp.add_parser("chain", help="provisional overnight chain (config/overnight_chain.yaml)").set_defaults(f=cmd_chain)
     rv = sp.add_parser("review", help="local accept/deny review server (127.0.0.1 only)")
     rv.add_argument("--port", type=int, default=8765)
     rv.add_argument("--no-browser", action="store_true")

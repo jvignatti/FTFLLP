@@ -14,7 +14,7 @@ def consolidate(obs: pd.DataFrame, dedup_cfg: dict, luminaire_threshold: float) 
     if dedup_cfg["algorithm"] != "dbscan":
         raise NotImplementedError(dedup_cfg["algorithm"])
     o = obs[obs.method != "none"].dropna(subset=["x", "y"]).reset_index(drop=True)
-    cols = ["asset_key", "x", "y", "has_luminaire", "luminaire_count", "luminaire_score",
+    cols = ["asset_key", "x", "y", "has_luminaire", "luminaire_count", "n_lit_sightings", "luminaire_score",
             "pole_score", "n_observations", "n_panos", "n_triangulated", "capture_date_min",
             "capture_date_max", "best_image_id", "member_obs"]
     if o.empty:
@@ -28,14 +28,21 @@ def consolidate(obs: pd.DataFrame, dedup_cfg: dict, luminaire_threshold: float) 
         if dedup_cfg["location"] != "score_weighted_mean":
             raise NotImplementedError(dedup_cfg["location"])
         lum = g.luminaire_score.max()
-        has = bool(lum >= luminaire_threshold) if dedup_cfg["has_luminaire_rule"] == "any_member_above_threshold" else None
-        if has is None:
-            raise NotImplementedError(dedup_cfg["has_luminaire_rule"])
+        rule = dedup_cfg["has_luminaire_rule"]
+        n_lit = int((g.luminaire_score >= luminaire_threshold).sum())
+        if rule == "any_member_above_threshold":
+            has = n_lit >= 1
+        elif rule == "consensus_2":
+            # Cautious multi-view consensus: a pole seen in >= 2 sightings needs >= 2 lit sightings;
+            # a pole seen only once keeps the single-sighting call (otherwise it could never be lit).
+            has = n_lit >= 2 if len(g) >= 2 else n_lit == 1
+        else:
+            raise NotImplementedError(rule)
         dates = g.capture_date.dropna().astype(str)
         rows.append({
             "asset_key": int(k),
             "x": float(np.average(g.x, weights=w)), "y": float(np.average(g.y, weights=w)),
-            "has_luminaire": has, "luminaire_count": 1,
+            "has_luminaire": bool(has), "luminaire_count": 1, "n_lit_sightings": n_lit,
             "luminaire_score": float(lum), "pole_score": float(g.pole_score.max()),
             "n_observations": len(g), "n_panos": g.pano_id.nunique(),
             "n_triangulated": int((g.method == "triangulation").sum()),

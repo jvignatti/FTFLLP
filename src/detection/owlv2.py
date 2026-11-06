@@ -86,7 +86,8 @@ def luminaire_crop(bbox, W: int, H: int, crop_cfg: dict):
         raise ValueError(f"bad crop width_rule {crop_cfg['width_rule']!r}")
     cw = float(k) * (w if basis == "width" else h)
     hw = max(cw, w) / 2
-    return (max(0, int(cx - hw)), max(0, int(y0)), min(W, int(np.ceil(cx + hw))),
+    up = (crop_cfg.get("extend_above_frac") or 0) * h
+    return (max(0, int(cx - hw)), max(0, int(y0 - up)), min(W, int(np.ceil(cx + hw))),
             min(H, int(np.ceil(y0 + crop_cfg["top_frac"] * h))))
 
 

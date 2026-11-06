@@ -32,7 +32,8 @@ _lock = threading.Lock()
 
 def _runs() -> dict[str, Path]:
     out = {}
-    for d in sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*")):
+    for d in (sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("chain_*/*"))
+              + sorted(DATA_PROCESSED.glob("iterations/*"))):
         if (d / "assets.parquet").exists():
             out[f"{d.parent.name}/{d.name}"] = d
     return out

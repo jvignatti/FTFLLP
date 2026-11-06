@@ -25,6 +25,9 @@ level_1:
     crop:
       top_frac: 0.40
       width_rule: "1.6x_bbox_width"
+      # Extend the crop ABOVE the pole box by this fraction of the box height (JC, image 939: the box covered
+      # only the middle of the pole and the fixture sat above it). null = off (iter_001 behaviour).
+      extend_above_frac: null
     queries: ["street light", "street lamp fixture", "cobra head light"]
     # Distractors (candidate C1): a box counts as luminaire only if its best luminaire-query score beats its
     # best distractor score. [] = off (iter_001 behaviour: max luminaire score anywhere in the crop).

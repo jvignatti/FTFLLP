@@ -33,3 +33,9 @@ Recorded at JC's request, so these choices are visible parameters, not hidden on
   - The geometry code passes its independent tests, so this is not a coordinate bug.
 - **JC decisions:** reorder iter_002–005 (distractors, crop height, pole shape, range 15 m); GMP as verifier (OD-010); crop (b) as iter_003 (OD-011). Previous iter_002–005 deferred with their pre-registered values.
 - **Pre-GT exploration (explore_001):** each change run as iter_001 + one change, GMP-agreement diagnostics only, no decisions until GT exists.
+
+## Provisional overnight chain pre-registered — 2026-11-06
+
+JC asked to "revisit, re-create iterations, use my last approvals, and run overnight", after reviewing all 111 C5 predicted-lit poles (light call only; positions not checked; passed-over = can't tell). Official iterations still need GT, so `config/overnight_chain.yaml` defines a **provisional chain**: S1 distractors, S2 crop width from height, S3 crop extended above the box (sweep 0.25/0.5/0.75/1.0; JC's image 939), S4 pole shape, S5 range 15 m, S6 camera height 2.0 m, S7 GMP verifier, S8 multi-view consensus ("use cautiously"). Each step is the previous accepted state + one change.
+
+Decisions use proxy rules fixed before the run: light = JC audit labels, frozen at start (hash in chain.json); poles/position = GMP agreement. The reviewed poles form an AUDIT set (OD-014 b, AGENT-ASSUMED pending JC). No API calls. AGENT-DECIDED, pending JC review.
