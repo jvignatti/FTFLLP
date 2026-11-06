@@ -11,6 +11,9 @@ from tqdm import tqdm
 from src.utils.io import DATA_RAW
 
 
+STAGE2_CHUNK = 4   # crops per Stage-2 forward pass; each crop is processed independently, so results don't depend on it
+
+
 def resolve_revision(model_id: str, revision: str | None) -> str:
     """Return a commit SHA. 'pin at first run…' or empty -> resolve current main."""
     if revision and len(revision) == 40 and all(c in "0123456789abcdef" for c in revision):
@@ -105,7 +108,10 @@ def classify_luminaires(model: OWLv2, image: Image.Image, poles: list[dict], cfg
         boxes.append(cb)
     lum_q, dis_q = list(c["queries"]), list(c.get("distractor_queries") or [])
     res = []
-    for (xyxy, probs), cb in zip(model.raw(crops, lum_q + dis_q), boxes):
+    raw = []
+    for i in range(0, len(crops), STAGE2_CHUNK):   # memory: ~0.65 GB host RAM per crop in one processor call
+        raw += model.raw(crops[i:i + STAGE2_CHUNK], lum_q + dis_q)
+    for (xyxy, probs), cb in zip(raw, boxes):
         lum = probs[:, :len(lum_q)]
         flat = lum.max(-1).values
         if dis_q:   # a box only counts if a luminaire query beats every distractor on that box

@@ -115,5 +115,5 @@
     "detection.level_1.stage_2_luminaire.distractor_queries = ['utility pole crossarm', 'electrical transformer', 'power line insulator', 'top of a wooden utility pole']",
     "detection.level_1.stage_2_luminaire.crop.width_rule = 0.6x_bbox_height"
   ],
-  "status": "INTERRUPTED after S2 (2026-11-06): Claude Code stopped the job under low system memory; S3 sweep incomplete. Resumable."
+  "status": "INTERRUPTED twice during S3 (2026-11-06) by Claude Code under low system memory. Cause found: Stage 2 sent all crops of an image through the OWLv2 processor at once (~0.65 GB host RAM per crop; 18-pole image = +12 GB). Fixed by chunking 4 crops per pass: peak +0.6 GB, scores identical to cached iter_001 within 9e-6. Resumable at S3."
 }

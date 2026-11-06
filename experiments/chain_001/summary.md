@@ -1,6 +1,6 @@
 # chain_001 — provisional overnight chain
 
-**Status: interrupted after S2** (system low on memory; job stopped by Claude Code, not a pipeline error). S3–S8 not run yet. Resumable: `python -m src.cli chain` continues at S3 with the same frozen labels.
+**Status: interrupted twice during S3.** Cause: Stage 2 sent every crop of an image through the OWLv2 processor at once (~0.65 GB RAM per crop, +12 GB on an 18-pole image). Fixed by processing 4 crops at a time (peak +0.6 GB, scores unchanged within 9e-6). S3–S8 not run yet. Resumable: `python -m src.cli chain` continues at S3 with the same frozen labels.
 
 One change per step, built on the last accepted step. Decided mechanically on **proxy** metrics fixed in `config/overnight_chain.yaml` before the run. **Not official iterations:** they re-run with ground truth and the CLAUDE.md kill switch when GT exists. Decisions: AGENT-DECIDED, pending JC review.
 
