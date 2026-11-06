@@ -146,27 +146,47 @@ def run() -> dict:
         d = out_dir / name; d.mkdir(parents=True, exist_ok=True)
         obs.to_parquet(d / "observations.parquet", index=False); assets.to_parquet(d / "assets.parquet", index=False)
 
-    prev, obs, assets = measure(cfg, manifest, man_hash, panos, G, L)
-    save("S0_baseline", obs, assets)
-    log["steps"].append({"step": "S0_baseline", "change": "iter_001 config", "metrics": prev, "accepted": True})
-    print(json.dumps(log["steps"][-1]), flush=True)
+    ck = exp_dir / "chain.json"
+    done = {}
+    if ck.exists():
+        old_log = json.loads(ck.read_text(encoding="utf-8"))
+        if old_log["labels"].get("snapshot_sha256") != log["labels"]["snapshot_sha256"]:
+            raise RuntimeError("labels changed since the interrupted run; resuming would mix label sets. "
+                               "Start a new chain id instead.")
+        log["steps"] = old_log["steps"]
+        log["resumed"] = log.get("resumed", 0) + 1
+        done = {s["step"]: s for s in log["steps"]}
+    if "S0_baseline" in done:
+        prev = done["S0_baseline"]["metrics"]
+    else:
+        prev, obs, assets = measure(cfg, manifest, man_hash, panos, G, L)
+        save("S0_baseline", obs, assets)
+        log["steps"].append({"step": "S0_baseline", "change": "iter_001 config", "metrics": prev, "accepted": True})
+        print(json.dumps(log["steps"][-1]), flush=True)
     for name, st in spec["steps"].items():
+        if name in done:                    # resume: replay the recorded decision, don't recompute
+            if done[name]["accepted"]:
+                cfg = set_dotted(cfg, st["key"], done[name]["value"])
+                prev = done[name]["metrics"]
+            continue
         t = time.time()
         if "sweep" in st:
-            trials = []
+            trials, best = [], None          # keep only the best trial's outputs in memory
             for v in st["sweep"]:
                 m, o, a = measure(set_dotted(cfg, st["key"], v), manifest, man_hash, panos, G, L)
-                trials.append((v, m, o, a))
-            best = max(trials, key=lambda x: (x[1]["light"]["f1"], -x[0]))
+                trials.append((v, m))
+                if best is None or (m["light"]["f1"], -v) > (best[1]["light"]["f1"], -best[0]):
+                    best = (v, m, o, a)
+                del o, a
             value, cur, o, a = best
             sweep = [{"value": v, "f1": m["light"]["f1"], "precision": m["light"]["precision"],
-                      "recall": m["light"]["recall"]} for v, m, _, _ in trials]
+                      "recall": m["light"]["recall"]} for v, m in trials]
         else:
             value, sweep = st["value"], None
             cur, o, a = measure(set_dotted(cfg, st["key"], value), manifest, man_hash, panos, G, L)
         ok, reasons = decide(st["kind"], spec["proxy_rules"], cur, prev)
         save(name, o, a)
-        rec = {"step": name, "change": f"{st['key']} = {value}", "approved": st["approved"], "kind": st["kind"],
+        rec = {"step": name, "change": f"{st['key']} = {value}", "value": value, "approved": st["approved"], "kind": st["kind"],
                "metrics": cur, "accepted": ok, "reasons": reasons, "sweep": sweep, "runtime_s": round(time.time() - t, 1)}
         log["steps"].append(rec)
         print(json.dumps(rec), flush=True)

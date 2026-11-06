@@ -139,4 +139,9 @@ def run_detection(manifest: pd.DataFrame, cfg: dict, revision: str, batch_size: 
                     "luminaire_score": lum["score"], "luminaire_query": lum["query"],
                     "lum_x0": lum["bbox"][0], "lum_y0": lum["bbox"][1], "lum_x1": lum["bbox"][2], "lum_y1": lum["bbox"][3],
                 })
+    del model                          # release the model: chains/sweeps call this many times per process
+    import gc
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     return pd.DataFrame(rows)

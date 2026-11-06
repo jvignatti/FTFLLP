@@ -1,0 +1,119 @@
+{
+  "chain": "chain_001",
+  "git_sha": "c5f684e9f45d7d9ca5f0e2715bb2781448888919",
+  "manifest": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
+  "labels": {
+    "run": "explore_001/C5_gmp_verifier",
+    "sightings": 735,
+    "by_label": {
+      "no_light": 44,
+      "light": 28,
+      "not_pole": 25
+    },
+    "snapshot_sha256": "ebc20d1d67bb0eea321b49ccd806860f3541594667a0c0efde48750a071d9603",
+    "decisions_in_snapshot": 111
+  },
+  "steps": [
+    {
+      "step": "S0_baseline",
+      "change": "iter_001 config",
+      "metrics": {
+        "assets": 328,
+        "assets_lit": 118,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 4.04,
+        "assets_per_gmp_pole": 3.31,
+        "assets_beyond_15m_of_gmp": 160,
+        "light": {
+          "labelled_lit": 103,
+          "labelled_lit_accept": 31,
+          "labelled_lit_no_light": 46,
+          "labelled_lit_not_pole": 26,
+          "precision": 0.301,
+          "recall": 1.0,
+          "f1": 0.463,
+          "lights_kept": 28,
+          "lights_total": 28,
+          "lit_unlabelled": 15
+        }
+      },
+      "accepted": true
+    },
+    {
+      "step": "S1_distractors",
+      "change": "detection.level_1.stage_2_luminaire.distractor_queries = ['utility pole crossarm', 'electrical transformer', 'power line insulator', 'top of a wooden utility pole']",
+      "approved": "JC 2026-11-04 (iter_002)",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 328,
+        "assets_lit": 89,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 4.04,
+        "assets_per_gmp_pole": 3.31,
+        "assets_beyond_15m_of_gmp": 160,
+        "light": {
+          "labelled_lit": 76,
+          "labelled_lit_accept": 28,
+          "labelled_lit_no_light": 28,
+          "labelled_lit_not_pole": 20,
+          "precision": 0.368,
+          "recall": 0.929,
+          "f1": 0.528,
+          "lights_kept": 26,
+          "lights_total": 28,
+          "lit_unlabelled": 13
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "proxy F1 0.463 -> 0.528 (+0.065, need >= 0.03)"
+      ],
+      "sweep": null,
+      "runtime_s": 1.0,
+      "value": [
+        "utility pole crossarm",
+        "electrical transformer",
+        "power line insulator",
+        "top of a wooden utility pole"
+      ]
+    },
+    {
+      "step": "S2_crop_height",
+      "change": "detection.level_1.stage_2_luminaire.crop.width_rule = 0.6x_bbox_height",
+      "approved": "JC 2026-11-04 (iter_003, OD-011 b)",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 328,
+        "assets_lit": 100,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 4.04,
+        "assets_per_gmp_pole": 3.31,
+        "assets_beyond_15m_of_gmp": 160,
+        "light": {
+          "labelled_lit": 71,
+          "labelled_lit_accept": 29,
+          "labelled_lit_no_light": 23,
+          "labelled_lit_not_pole": 19,
+          "precision": 0.408,
+          "recall": 0.964,
+          "f1": 0.574,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 29
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "proxy F1 0.528 -> 0.574 (+0.046, need >= 0.03)"
+      ],
+      "sweep": null,
+      "runtime_s": 7745.9,
+      "value": "0.6x_bbox_height"
+    }
+  ],
+  "final_config_changes": [
+    "detection.level_1.stage_2_luminaire.distractor_queries = ['utility pole crossarm', 'electrical transformer', 'power line insulator', 'top of a wooden utility pole']",
+    "detection.level_1.stage_2_luminaire.crop.width_rule = 0.6x_bbox_height"
+  ],
+  "status": "INTERRUPTED after S2 (2026-11-06): Claude Code stopped the job under low system memory; S3 sweep incomplete. Resumable."
+}
