@@ -63,10 +63,11 @@
   </div>
   <div id="asset" class="muted">Select a pole on the map or press <kbd>U</kbd>.</div>
   <div class="row dec" id="decisions" style="display:none">
-    <button data-d="accept" class="ok">✓ Accept <kbd>A</kbd></button>
+    <button data-d="accept" class="ok" title="The light call is right (location not checked)">✓ Accept <kbd>A</kbd></button>
     <button data-d="no_light" class="bad">✗ No light <kbd>N</kbd></button>
     <button data-d="has_light" class="bad">✗ Has light <kbd>L</kbd></button>
     <button data-d="not_pole" class="bad">✗ Not a pole <kbd>P</kbd></button>
+    <button data-d="unsure" title="Can't tell light vs pole top vs branch at this resolution">? Can't tell <kbd>S</kbd></button>
     <button data-d="wrong_location">⌖ Wrong location <kbd>W</kbd></button>
   </div>
   <div class="row" id="noteRow" style="display:none"><input type="text" id="note" placeholder="note (optional)" style="flex:1"></div>
@@ -78,7 +79,7 @@
   <div id="sightings"></div>
   <div class="muted legend" style="margin-top:14px">
     Map: <span style="color:var(--lit)">●</span>lit <span style="color:var(--unlit)">●</span>unlit
-    <span style="color:var(--ok)">●</span>accepted <span style="color:var(--bad)">●</span>denied
+    <span style="color:var(--ok)">●</span>accepted <span style="color:var(--bad)">●</span>denied <span style="color:#999">●</span>can't tell
     <span>□ GMP pole</span> <span>thick ring = GMP challenge</span>
   </div>
 </div>
@@ -101,7 +102,7 @@ async function j(url, opt) { const r = await fetch(url, opt); const b = await r.
 
 function color(a) {
   const d = DEC[a.asset_key];
-  if (d) return d.decision === 'accept' ? 'var(--ok)' : 'var(--bad)';
+  if (d) return d.decision === 'accept' ? 'var(--ok)' : d.decision === 'unsure' ? '#999' : 'var(--bad)';
   return a.has_luminaire ? 'var(--lit)' : 'var(--unlit)';
 }
 function cssVar(v) { return v.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim() : v; }
@@ -217,7 +218,7 @@ $('#run').onchange = loadRun;
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  const m = {a:'accept', n:'no_light', l:'has_light', p:'not_pole', w:'wrong_location'};
+  const m = {a:'accept', n:'no_light', l:'has_light', p:'not_pole', w:'wrong_location', s:'unsure'};
   if (m[k]) decide(m[k]); else if (k === 'j' || k === 'arrowright') step(1); else if (k === 'k' || k === 'arrowleft') step(-1);
   else if (k === 'u') step(1, true); else if (k === 'escape') $('#zoom').style.display = 'none';
 });

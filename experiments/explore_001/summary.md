@@ -45,3 +45,19 @@ GMP poles are a pipeline input (OD-010), so these are agreement diagnostics, not
 - **C6** (h = 2.0 m) improves every position number (GMP distance 4.04 → 3.34 m, offset 12.8 → 11.3 m) without losing coverage. This is the cleanest localization signal.
 - **C5** drags 89 assets onto 67 GMP poles, plus 16 poles whose detections sit > 5 m off. 39 challenges (seen from ≥ 3 panos, no GMP pole within 10 m) are candidates for city-owned standards or GMP gaps. 182 unverified single-view assets remain the main noise.
 - **No candidate fixes over-prediction:** about 3.3 assets per GMP pole, 160 assets > 15 m from any GMP pole. These are mostly far single sightings and non-pole detections.
+
+## JC review of C5 predicted-lit poles (2026-11-06; audit labels, not GT; descriptive only per OD-014)
+
+JC reviewed all 111 poles C5 calls lit, for the light call only (positions not checked): **27 accept, 51 no light, 22 not a pole, 11 can't tell** (passed over; backfilled as `unsure` on JC's word). **Stage 2 precision on reviewed = 27/100 = 0.27**, below the 0.50 floor.
+
+| | accept | no_light | not_pole |
+|---|---|---|---|
+| median pole box (px) | 76×324 | 46×253 | 21×131 |
+| mean pole score | 0.61 | 0.59 | 0.33 |
+| GMP pole nearby (verified / position-challenged) | 22/27 | 35/51 | 3/22 |
+| median range of best sighting | 15.1 m | 18.9 m | 15.5 m |
+
+- Luminaire score ranks lights reasonably (AUC 0.81), but precision tops out around 0.6 at any cut-off.
+- On JC's labels: C1 (distractors) gives precision 0.34 (drops 20 no-light, 4 not-pole, loses 2 accepts); C2 (crop from height) gives 0.32 (drops 9 no-light, 6 not-pole, keeps all accepts).
+- **Not a pole:** thin, low-score boxes with no GMP pole. Separable.
+- **No light:** real poles seen small and far; the fixture is a few pixels at 640 px / FOV 90°. This is a resolution limit, not a prompt problem.

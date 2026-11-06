@@ -25,7 +25,7 @@ from src.utils.io import DATA_PROCESSED, DATA_RAW, load_config
 
 HERE = Path(__file__).resolve().parent
 AUDIT = DATA_PROCESSED / "audit" / "decisions.jsonl"
-DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location"}
+DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location", "unsure"}
 SIGHTING_LABELS = {"light", "no_light", "unsure", ""}
 _lock = threading.Lock()
 
@@ -114,7 +114,8 @@ def record(body: dict, store: Store) -> dict:
     rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "run": run, "asset_key": key, "decision": dec,
            "predicted_has_luminaire": pred,
            "reviewed_has_luminaire": {"accept": pred, "no_light": False, "has_light": True,
-                                      "not_pole": False, "wrong_location": None}[dec],
+                                      "not_pole": False, "wrong_location": None, "unsure": None}[dec],
+           "location_checked": dec == "wrong_location",   # JC reviews the light call, not the position
            "sightings": sl, "note": str(body.get("note") or "")[:500], "reviewer": "JC"}
     AUDIT.parent.mkdir(parents=True, exist_ok=True)
     with _lock, open(AUDIT, "a", encoding="utf-8") as f:
