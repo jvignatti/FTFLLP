@@ -127,3 +127,15 @@
 **Constraint:** JC says the set is mixed: some are on this corridor (VAL), some from other towns. Using corridor screenshots would give the pipeline point-level knowledge of VAL (02 §8).
 **Decision needed:** JC moves the corridor screenshots to `data/raw/T1-ml/corridor/` (kept out) and confirms none come from a future benchmark town. The rest can then be an exemplar iteration. They also need a licence note: they are GSV-derived, local only, deleted with the imagery at the end of Phase 1.
 **Owner:** JC
+
+## OD-014 — Using JC's review labels (audit loop) without leaking into VAL
+
+**Status:** OPEN — raised 2026-11-05
+**Context:** `python -m src.cli review` lets JC accept/deny each predicted pole and label each sighting's yellow box (light / not a light). These are this project's own audit-loop labels, the only labels CLAUDE.md allows for Level 3 training. They are stored in `data/processed/audit/decisions.jsonl` (gitignored), never read by `src/evaluation/`, and do not touch the 0.50 recall floor or kill switch.
+**Constraint:** the reviewed poles are on the Montpelier corridor, which is VAL. Tuning or training Stage 2 on labels of VAL poles and then scoring VAL on those same poles is point-level tuning on VAL (02 §8).
+**Options:**
+- (a) Audit labels only describe and diagnose (precision on reviewed poles, FP categories). No parameter is chosen from them.
+- (b) Reviewed poles become a held-out **AUDIT** split: anything within `match_radius_m` of a reviewed pole is excluded from VAL metrics, as DEV is now, and labels can then drive Stage 2 (exemplars, threshold calibration, later fine-tuning). VAL shrinks accordingly.
+- (c) Review a different stretch or town (not a benchmark) for training labels; keep Montpelier VAL clean.
+**Recommendation:** (b) for tonight's refinement, (c) before any Level 3 training.
+**Owner:** JC

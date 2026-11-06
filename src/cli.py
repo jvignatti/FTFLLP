@@ -6,6 +6,8 @@
   register-gt          Hash + register GT files in the GT dir (sha256 only; never parsed)
   plan-manifest        Step 2.1-2.4: metadata, pano dedup, planned requests + cost (no billable calls)
   download             Step 2.5-2.6: download images, write + register manifest (<=2,500 pre-approved)
+  review               Local accept/deny review of predicted poles (http://127.0.0.1:8765)
+  review-stats         Summarise review decisions (audit labels; not ground truth)
   qa-map ITER          Re-render an iteration's QA map from its saved outputs (no API calls)
   run-iter ITER        Run one planned iteration (iter_001..iter_005)
   run-session          Run iter_001..iter_005 in order, commit (+push) after each; stops on hard stops
@@ -173,6 +175,16 @@ def cmd_explore(a):
     run(a.id)
 
 
+def cmd_review(a):
+    from src.review.server import serve
+    serve(a.port, open_browser=not a.no_browser)
+
+
+def cmd_review_stats(a):
+    from src.review.stats import summary
+    print(json.dumps(summary(a.run), indent=2))
+
+
 def cmd_run_session(a):
     cmd_run_iter(a, iters=[f"iter_{i:03d}" for i in range(1, 6)])
 
@@ -188,6 +200,13 @@ def main(argv=None):
     e = sp.add_parser("explore", help="pre-GT candidates from config/candidates.yaml (no API calls)")
     e.add_argument("--id", default="explore_001")
     e.set_defaults(f=cmd_explore)
+    rv = sp.add_parser("review", help="local accept/deny review server (127.0.0.1 only)")
+    rv.add_argument("--port", type=int, default=8765)
+    rv.add_argument("--no-browser", action="store_true")
+    rv.set_defaults(f=cmd_review)
+    rs = sp.add_parser("review-stats", help="summarise review decisions")
+    rs.add_argument("--run", default=None)
+    rs.set_defaults(f=cmd_review_stats)
     q = sp.add_parser("qa-map", help="re-render an iteration's QA map (no API calls)")
     q.add_argument("iter")
     q.set_defaults(f=cmd_qa_map)
