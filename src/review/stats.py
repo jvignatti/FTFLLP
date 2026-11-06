@@ -15,6 +15,8 @@ def summary(run: str | None = None) -> dict:
         s["reviewed"] += 1
         s["decisions"][d["decision"]] += 1
         s["sightings"].update(v for v in d["sightings"].values() if v)
+        if d["decision"] == "unsure":          # can't-tell is not evidence either way
+            continue
         if d["predicted_has_luminaire"]:
             s["pred_lit_reviewed"] += 1
             s["pred_lit_confirmed"] += d["decision"] == "accept"
