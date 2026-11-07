@@ -1,20 +1,20 @@
 {
   "protocol": "docs/technical/06_refinement_protocol.md",
   "current": {
-    "ref": "ref_001",
+    "ref": "ref_002",
     "decide": {
       "split": "DECIDE",
       "poles_scored": 55,
       "lights": 17,
       "tp": 15,
-      "fp": 14,
+      "fp": 13,
       "fn": 2,
-      "precision": 0.5172,
+      "precision": 0.5357,
       "recall": 0.8824,
-      "f1": 0.6522,
+      "f1": 0.6667,
       "precision_ci95": [
-        0.344,
-        0.686
+        0.358,
+        0.705
       ],
       "recall_ci95": [
         0.657,
@@ -22,14 +22,20 @@
       ],
       "fp_by_label": {
         "no_light": 12,
-        "not_pole": 2
+        "not_pole": 1
       },
       "unmatched_exam_poles": 0
     },
     "gmp_coverage": 0.828
   },
-  "history": [],
-  "iterations_used": 0,
+  "history": [
+    {
+      "ref": "ref_002",
+      "change": "Enabled cached zoom-image light classification. Tests: 48 passed, 1 skipped, 8 setup errors caused by temporary-directory permissions; full-suite pass remains unverified.",
+      "decision": "ACCEPT"
+    }
+  ],
+  "iterations_used": 1,
   "consecutive_misses": 0,
   "stop": null,
   "devset": {
