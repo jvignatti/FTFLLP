@@ -11,6 +11,8 @@
     "56 passed, 1 skipped in 5.67s"
   ],
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
-  "auto_pass": true
+  "one_change_reviewed_by_orchestrator": "PASS",
+  "auto_pass": true,
+  "orchestrator_note": "One change: sampling.zoom.threshold 0.15 -> 0.20 (one key, config/sampling.yaml). Note: Codex submitted it although its own DEV eval declined (F1 0.3636 -> 0.3333); scored anyway because DECIDE decides; task brief to require a DEV gain before submitting (process change logged).",
+  "pass": true
 }
