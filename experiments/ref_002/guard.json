@@ -14,6 +14,12 @@
     "56 passed, 1 skipped in 5.48s"
   ],
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
-  "auto_pass": false
+  "one_change_reviewed_by_orchestrator": "PASS",
+  "auto_pass": true,
+  "orchestrator_note": "One change: sampling.zoom.threshold null -> 0.15 (enable zoom light call), one key in config/sampling.yaml. Defect: Codex re-encoded the file and garbled the degree sign in 2 comments (90deg -> 90A-hat-deg); cosmetic, fixed separately if accepted.",
+  "protected_refs_override": {
+    "verdict": "FALSE POSITIVE (orchestrator-verified)",
+    "evidence": "Both matches (holdout dir path, holdout env var name) occur only in the OUTPUT of Get-Content docs/technical/06_refinement_protocol.md, which the task told Codex to read; no command references them. The location was removed from agent-readable docs in e2dc1e7."
+  },
+  "pass": true
 }
