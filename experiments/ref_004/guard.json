@@ -14,5 +14,6 @@
   "one_change_reviewed_by_orchestrator": "PASS",
   "auto_pass": true,
   "orchestrator_note": "One change: sampling.zoom.threshold 0.15 -> 0.10 (one key). Codex DEV gain 0.3636 -> 0.4000 (rule 7 respected). Third consecutive zoom-threshold change; exploration narrow but within protocol.",
-  "pass": true
+  "pass": true,
+  "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative). [backfilled after audit: field added to the harness after ref_004's base commit]"
 }

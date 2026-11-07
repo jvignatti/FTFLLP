@@ -58,7 +58,7 @@ Decisions use proxy rules fixed before the run: light = JC audit labels, frozen 
 - **State:** current ref_002, iterations used 2, consecutive misses 1, stop None
 - AGENT-DECIDED, pending JC review.
 
-## Process change — 2026-11-07, before ref_004 (orchestrator)
+## Process change — 2026-11-06, before ref_004 (orchestrator)  [date corrected per ref_004 audit; was mislabelled 2026-11-07 (UTC)]
 
 In ref_003 Codex submitted a change that its own DEV evaluation showed was worse (F1 0.3636 → 0.3333); DECIDE confirmed it (MISS). From ref_004 on, the Codex task brief adds rule 7: submit only a change that improves DEV F1; try and revert candidates on DEV; reply NONE if nothing improves (counts as a miss). Selection stays on DEV (Codex's own labels); DECIDE remains the only decision set.
 
