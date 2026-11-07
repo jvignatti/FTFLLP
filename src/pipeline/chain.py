@@ -123,6 +123,23 @@ def decide(kind: str, rules: dict, cur: dict, prev: dict) -> tuple[bool, list[st
     return ok, reasons
 
 
+def _requests_for(manifest: pd.DataFrame, since: float) -> int:
+    """Billable ledger entries, made after `since`, for images in this chain's manifest. Other corridors'
+    downloads running in parallel (e.g. Barre St) are not this chain's calls."""
+    import datetime as dt
+    from src.imagery.gsv import LEDGER
+    if not LEDGER.exists():
+        return 0
+    names = {p.replace("\\", "/").split("/")[-1] for p in manifest.local_path}
+    t0 = dt.datetime.fromtimestamp(since, dt.timezone.utc).isoformat()
+    n = 0
+    for line in LEDGER.read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if r.get("billable") and r["ts"] >= t0 and r.get("file") in names:
+            n += 1
+    return n
+
+
 def run() -> dict:
     spec = yaml.safe_load((CONFIG_DIR / "overnight_chain.yaml").read_text(encoding="utf-8"))
     cid = spec["id"]
@@ -200,8 +217,8 @@ def run() -> dict:
             cfg = set_dotted(cfg, st["key"], value)
             prev = cur
         write_json(exp_dir / "chain.json", log)   # checkpoint after every step
-    if billable_requests_total() != calls0:
-        raise RuntimeError("chain made API calls — must use the cache only")
+    if _requests_for(manifest, since=t0):
+        raise RuntimeError("images used by this chain were requested during the run — it must use the cache only")
     log["final_config_changes"] = [s["change"] for s in log["steps"][1:] if s["accepted"]]
     log["runtime_s"] = round(time.time() - t0, 1)
     write_json(exp_dir / "chain.json", log)

@@ -167,7 +167,195 @@
         }
       ],
       "runtime_s": 1744.3
+    },
+    {
+      "step": "S4_pole_shape",
+      "change": "detection.level_1.stage_1_pole.max_width_to_height = 0.5",
+      "value": 0.5,
+      "approved": "JC 2026-11-04 (iter_004)",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 327,
+        "assets_lit": 91,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 4.04,
+        "assets_per_gmp_pole": 3.3,
+        "assets_beyond_15m_of_gmp": 157,
+        "light": {
+          "labelled_lit": 55,
+          "labelled_lit_accept": 29,
+          "labelled_lit_no_light": 14,
+          "labelled_lit_not_pole": 12,
+          "precision": 0.527,
+          "recall": 0.964,
+          "f1": 0.682,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 36
+        }
+      },
+      "accepted": false,
+      "reasons": [
+        "proxy F1 0.674 -> 0.682 (+0.008, need >= 0.03)"
+      ],
+      "sweep": null,
+      "runtime_s": 1557.0
+    },
+    {
+      "step": "S5_range15",
+      "change": "geolocation.ground_plane.max_range_m = 15",
+      "value": 15,
+      "approved": "JC 2026-11-04 (iter_005)",
+      "kind": "localization_step",
+      "metrics": {
+        "assets": 155,
+        "assets_lit": 45,
+        "gmp_coverage": 0.727,
+        "gmp_median_m": 3.38,
+        "assets_per_gmp_pole": 1.57,
+        "assets_beyond_15m_of_gmp": 48,
+        "light": {
+          "labelled_lit": 31,
+          "labelled_lit_accept": 17,
+          "labelled_lit_no_light": 10,
+          "labelled_lit_not_pole": 4,
+          "precision": 0.548,
+          "recall": 0.607,
+          "f1": 0.576,
+          "lights_kept": 17,
+          "lights_total": 28,
+          "lit_unlabelled": 14
+        }
+      },
+      "accepted": false,
+      "reasons": [
+        "lost 10 JC-accepted lights (max 2)",
+        "GMP coverage dropped 0.111 (max 0.02)",
+        "GMP median 4.04 -> 3.38 m (+0.66, need >= 0.5)"
+      ],
+      "sweep": null,
+      "runtime_s": 0.5
+    },
+    {
+      "step": "S6_height_2m",
+      "change": "geolocation.camera.height_m = 2.0",
+      "value": 2.0,
+      "approved": "OD-005 / OD-010 (GMP-implied camera height; JC: GMP for 'right location and tuning')",
+      "kind": "localization_step",
+      "metrics": {
+        "assets": 322,
+        "assets_lit": 93,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 3.34,
+        "assets_per_gmp_pole": 3.25,
+        "assets_beyond_15m_of_gmp": 153,
+        "light": {
+          "labelled_lit": 56,
+          "labelled_lit_accept": 28,
+          "labelled_lit_no_light": 18,
+          "labelled_lit_not_pole": 10,
+          "precision": 0.5,
+          "recall": 0.964,
+          "f1": 0.659,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 37
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "GMP median 4.04 -> 3.34 m (+0.70, need >= 0.5)"
+      ],
+      "sweep": null,
+      "runtime_s": 1.0
+    },
+    {
+      "step": "S7_gmp_verifier",
+      "change": "geolocation.gmp_prior.enabled = True",
+      "value": true,
+      "approved": "JC 2026-11-04 (OD-010)",
+      "kind": "design_step",
+      "metrics": {
+        "assets": 303,
+        "assets_lit": 90,
+        "gmp_coverage": 0.828,
+        "gmp_median_m": 0.0,
+        "assets_per_gmp_pole": 3.06,
+        "assets_beyond_15m_of_gmp": 153,
+        "light": {
+          "labelled_lit": 54,
+          "labelled_lit_accept": 27,
+          "labelled_lit_no_light": 17,
+          "labelled_lit_not_pole": 10,
+          "precision": 0.5,
+          "recall": 0.964,
+          "f1": 0.659,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 36
+        },
+        "gmp_status": {
+          "unverified": 172,
+          "verified": 75,
+          "challenge": 49,
+          "gmp_position_challenged": 7
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "JC design decision; applied unless a guard fails"
+      ],
+      "sweep": null,
+      "runtime_s": 1.1
+    },
+    {
+      "step": "S8_consensus",
+      "change": "geolocation.dedup.has_luminaire_rule = consensus_2",
+      "value": "consensus_2",
+      "approved": "JC 2026-11-06 (multi-angle agreement, 'use cautiously')",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 303,
+        "assets_lit": 71,
+        "gmp_coverage": 0.828,
+        "gmp_median_m": 0.0,
+        "assets_per_gmp_pole": 3.06,
+        "assets_beyond_15m_of_gmp": 153,
+        "light": {
+          "labelled_lit": 45,
+          "labelled_lit_accept": 27,
+          "labelled_lit_no_light": 11,
+          "labelled_lit_not_pole": 7,
+          "precision": 0.6,
+          "recall": 0.964,
+          "f1": 0.74,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 26
+        },
+        "gmp_status": {
+          "unverified": 172,
+          "verified": 75,
+          "challenge": 49,
+          "gmp_position_challenged": 7
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "proxy F1 0.659 -> 0.740 (+0.081, need >= 0.03)"
+      ],
+      "sweep": null,
+      "runtime_s": 1.0
     }
   ],
-  "resumed": 1
+  "resumed": 1,
+  "final_config_changes": [
+    "detection.level_1.stage_2_luminaire.distractor_queries = ['utility pole crossarm', 'electrical transformer', 'power line insulator', 'top of a wooden utility pole']",
+    "detection.level_1.stage_2_luminaire.crop.width_rule = 0.6x_bbox_height",
+    "detection.level_1.stage_2_luminaire.crop.extend_above_frac = 0.75",
+    "geolocation.camera.height_m = 2.0",
+    "geolocation.gmp_prior.enabled = True",
+    "geolocation.dedup.has_luminaire_rule = consensus_2"
+  ],
+  "status": "COMPLETE S0-S8 (2026-11-06). The run ended on a false alarm in the no-API-calls check: it counted the Barre St download running in parallel. 0 requests were made for this chain's images; check fixed to count only this manifest."
 }
