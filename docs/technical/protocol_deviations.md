@@ -58,3 +58,4 @@
 **Why it stays defensible:** no decision, parameter or guidance has used the first EXAM result; phase 2 decisions use DECIDE only; EXAM is still never shown to Codex. The phase 2 report will show both EXAM results side by side.
 **Residual risk:** the orchestrator knows the first EXAM result, so two looks are weaker evidence than one. A fresh, unbiased exam set (≈150 poles from all predicted poles, labelled by JC) would remove this. It is recommended in the final report §7 and stays open.
 **Disposition:** pre-declared; pending JC ratification.
+**Disposition update (2026-11-07, end of phase 2):** no phase-2 change was accepted. The orchestrator verified that the current pipeline output is identical to the EXAM-scored state (`83a5a5f`) and **did not read EXAM a second time**. The pre-declared second look was therefore not used, and EXAM has still been read exactly once.

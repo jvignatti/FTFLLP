@@ -254,6 +254,9 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
         st["stop"] = "MAX_20_ITERATIONS"
     elif st["consecutive_misses"] >= 3:
         st["stop"] = "3_CONSECUTIVE_MISSES"
+    used = 1 + st["iterations_used"]
+    st["cap_accounting"] = (f"phase iterations used = 1 (iter_001) + refs (iterations_used). Cap 20 => refs stop at "
+                            f"ref_020. Now: {used} used, {20 - used} remaining.")   # kept current (audit ref_008)
     save_state(st)
     (exp / "decision.md").write_text(
         f"# {ref} — {verdict}\n\n**Change ({change.get('author', 'Codex')}):** {change.get('single_change','')}\n\n**Variable:** {change.get('variable','')} "

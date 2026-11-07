@@ -32,6 +32,13 @@ The method is the product: **one change per iteration, an answer key the pipelin
 8. **Improve (only if this is a VAL area):** run the refinement loop in `src/refine/`: Codex proposes one change on DEV (AI labels), Claude guards and decides on DECIDE, and a subagent audits each iteration. Stop at the caps in OD-018.
    *Done when* each iteration has `[task] [change] [guard] [run] [decision] [audit]` commits and a PASS audit.
 
+## Lessons from Montpelier phases 1-2 (read before step 8)
+
+- The exam must be prediction-blind (step 6). An exam drawn from predicted-lit poles rewards precision but not recall, and AI-labelled DEV sets then disagree with it. Phase 2 lost its whole budget to that disagreement (`docs/technical/08_phase2_report.md`).
+- Size the exam to the target: ≥ 150 poles. With ~17 lights a recall guard of 0.02 becomes "lose no light", and "0.90" cannot be certified.
+- Best lever seen: OWLv2-large as the zoom fixture scorer (more true lights, fewer false lights). Re-test it first on an unbiased exam.
+- Biggest gains came from the domain owner's eye: crop above the pole box, multi-view agreement, distractor queries. Keep the review tool in the loop.
+
 ## Hard rules
 
 - Only `src/evaluation/` reads GT or exam labels. The exam location appears in no document an agent reads.

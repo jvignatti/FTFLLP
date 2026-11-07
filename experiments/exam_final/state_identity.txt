@@ -1,0 +1,4 @@
+per-pole call sha256 (asset_key,x,y rounded 4 dp,has_luminaire):
+EXAM-scored state (83a5a5f): 1ae9a9fb5b09f657bf15e87a04f1b55f757cb0af3b97c2216e4fa29ed1e0648d
+main at end of phase 2: 1ae9a9fb5b09f657bf15e87a04f1b55f757cb0af3b97c2216e4fa29ed1e0648d
+equal: True
