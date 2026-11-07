@@ -166,8 +166,11 @@ def run_ref(n: int) -> dict:
     return {"ref": ref, "worktree": str(wt), "guard": guard, "change": change}
 
 
-def score_ref(n: int, orchestrator_ok: bool, review_note: str) -> dict:
-    """After the orchestrator reviewed diff.patch: run the branch, score DECIDE, decide, merge or not."""
+def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_false_positive: str | None = None) -> dict:
+    """After the orchestrator reviewed diff.patch: run the branch, score DECIDE, decide, merge or not.
+
+    protected_refs_false_positive: written evidence that every protected reference in the Codex log is
+    a read of an allowed document's TEXT, not an access (None = no override; protected refs fail the guard)."""
     ref = f"ref_{n:03d}"
     exp = EXPERIMENTS / ref
     wt = WT_ROOT / ref
@@ -175,6 +178,11 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str) -> dict:
     guard = json.loads((exp / "guard.json").read_text(encoding="utf-8"))
     guard["one_change_reviewed_by_orchestrator"] = "PASS" if orchestrator_ok else "FAIL"
     guard["orchestrator_note"] = review_note
+    if guard["protected_refs_in_codex_log"] and protected_refs_false_positive:
+        guard["protected_refs_override"] = {"verdict": "FALSE POSITIVE (orchestrator-verified)",
+                                            "evidence": protected_refs_false_positive}
+        guard["auto_pass"] = (guard["codex_returncode_0"] and not guard["forbidden_files"] and guard["non_empty_change"]
+                              and guard["tests_pass"] and guard["one_change_declared"])
     guard["pass"] = guard["auto_pass"] and orchestrator_ok
     write_json(exp / "guard.json", guard)
     commit(f"{ref} [guard] orchestrator review {'PASS' if orchestrator_ok else 'FAIL'}: {review_note[:120]}")
