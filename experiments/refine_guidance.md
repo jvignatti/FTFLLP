@@ -6,4 +6,7 @@
   - P09: recompute the light call after GMP merging from the merged members' sightings, instead of OR-ing the pre-merge calls
   - P11: Grounding DINO (IDEA-Research/grounding-dino-base, Apache-2.0) as the fixture scorer; pin the revision and state the licence
   - P05: a better rule for combining zoom evidence with multi-view 90° evidence (different from ref_005's attempt)
+- Model weights are pre-downloaded and licence-checked (Apache-2.0); your sandbox may have no network, so load them offline:
+  - OWLv2-large: Hugging Face cache, revision 95e26936e865f87db1742128404b3c035d47d89d (`from_pretrained("google/owlv2-large-patch14-ensemble", revision=..., local_files_only=True)`)
+  - Grounding DINO base: local folder `D:/Personal/FTFLLP_models/grounding-dino-base` (revision 12bdfa3120f3e7ec7b434d90674b3396eccf88eb); pin both in config
 - One idea per iteration. Keep it only if it improves DEV F1.
