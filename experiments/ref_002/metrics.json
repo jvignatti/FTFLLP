@@ -1,0 +1,53 @@
+{
+  "ref": "ref_002",
+  "dev": {
+    "poles_scored": 153,
+    "lights": 12,
+    "tp": 6,
+    "fp": 15,
+    "fn": 6,
+    "precision": 0.2857,
+    "recall": 0.5,
+    "f1": 0.3636,
+    "precision_ci95": [
+      0.138,
+      0.5
+    ],
+    "recall_ci95": [
+      0.254,
+      0.746
+    ],
+    "fp_by_label": {
+      "no_light": 5,
+      "not_pole": 10
+    },
+    "unmatched": 0
+  },
+  "decide": {
+    "split": "DECIDE",
+    "poles_scored": 55,
+    "lights": 17,
+    "tp": 15,
+    "fp": 13,
+    "fn": 2,
+    "precision": 0.5357,
+    "recall": 0.8824,
+    "f1": 0.6667,
+    "precision_ci95": [
+      0.358,
+      0.705
+    ],
+    "recall_ci95": [
+      0.657,
+      0.967
+    ],
+    "fp_by_label": {
+      "no_light": 12,
+      "not_pole": 1
+    },
+    "unmatched_exam_poles": 0
+  },
+  "gmp_coverage": 0.828,
+  "assets": 303,
+  "assets_lit": 75
+}
