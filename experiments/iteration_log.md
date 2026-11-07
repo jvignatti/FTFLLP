@@ -48,3 +48,12 @@ Decisions use proxy rules fixed before the run: light = JC audit labels, frozen 
 - **Rule:** DECIDE F1 0.6522 -> 0.6667 (+0.0145, need >= 0.01); recall drop +0.0000 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
 - **State:** current ref_002, iterations used 1, consecutive misses 0, stop None
 - AGENT-DECIDED, pending JC review.
+
+## ref_003 — 2026-11-06 — MISS
+
+- **Change (Codex):** Raised zoom light-confidence threshold. DEV F1 declined. Tests: 48 passed, 1 skipped, 8 temporary-directory permission errors; retry also blocked by permissions.
+- **Variable:** sampling.zoom.threshold (0.15 → 0.20)
+- **DECIDE:** precision 0.5417 [0.351, 0.721], recall 0.7647 [0.527, 0.904], F1 0.6341
+- **Rule:** DECIDE F1 0.6667 -> 0.6341 (-0.0326, need >= 0.01); recall drop +0.1177 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
+- **State:** current ref_002, iterations used 2, consecutive misses 1, stop None
+- AGENT-DECIDED, pending JC review.

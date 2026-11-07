@@ -33,10 +33,15 @@
       "ref": "ref_002",
       "change": "Enabled cached zoom-image light classification. Tests: 48 passed, 1 skipped, 8 setup errors caused by temporary-directory permissions; full-suite pass remains unverified.",
       "decision": "ACCEPT"
+    },
+    {
+      "ref": "ref_003",
+      "change": "Raised zoom light-confidence threshold. DEV F1 declined. Tests: 48 passed, 1 skipped, 8 temporary-directory permission errors; retry also blocked by permissions.",
+      "decision": "MISS"
     }
   ],
-  "iterations_used": 1,
-  "consecutive_misses": 0,
+  "iterations_used": 2,
+  "consecutive_misses": 1,
   "stop": null,
   "devset": {
     "source": "label_002",
