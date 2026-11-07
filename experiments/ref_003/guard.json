@@ -14,5 +14,6 @@
   "one_change_reviewed_by_orchestrator": "PASS",
   "auto_pass": true,
   "orchestrator_note": "One change: sampling.zoom.threshold 0.15 -> 0.20 (one key, config/sampling.yaml). Note: Codex submitted it although its own DEV eval declined (F1 0.3636 -> 0.3333); scored anyway because DECIDE decides; task brief to require a DEV gain before submitting (process change logged).",
-  "pass": true
+  "pass": true,
+  "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex reported 48 passed + 8 temp-dir permission errors in its sandbox)"
 }

@@ -117,7 +117,7 @@ def run_ref(n: int) -> dict:
     # ---------------- task ----------------
     dev_before = json.loads((DATA_PROCESSED / "refine" / "dev_current.json").read_text(encoding="utf-8"))
     prompt = task_prompt(n, dev_before, st["history"])
-    (exp / "codex_task.md").write_text(prompt, encoding="utf-8")
+    (exp / "codex_task.md").write_bytes(prompt.encode("utf-8"))   # exact bytes: file hash == recorded prompt_sha256
     write_json(exp / "task.json", {"ref": ref, "prompt_sha256": sha256_bytes(prompt.encode()), "base_commit": git("rev-parse", "HEAD"),
                                    "dev_before": dev_before["dev"], "rule": RULE})
     commit(f"{ref} [task] Codex tuning task (DEV F1 {dev_before['dev']['f1']}); prompt sha {sha256_bytes(prompt.encode())[:12]}")
@@ -161,6 +161,8 @@ def run_ref(n: int) -> dict:
     guard = {"codex_returncode_0": rec["returncode"] == 0, "protected_refs_in_codex_log": rec["guard_protected_refs"],
              "files_changed": changed, "forbidden_files": bad, "non_empty_change": bool(changed),
              "tests_pass": t.returncode == 0, "tests_tail": t.stdout.strip().splitlines()[-1:] if t.stdout else [],
+             "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ "
+                             "because the unelevated sandbox blocks pytest temp dirs)",
              "one_change_declared": bool(change.get("variable")),
              "one_change_reviewed_by_orchestrator": "PENDING"}
     guard["auto_pass"] = (guard["codex_returncode_0"] and not guard["protected_refs_in_codex_log"] and not bad
