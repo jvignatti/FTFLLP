@@ -1,0 +1,20 @@
+{
+  "single_change": "Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)",
+  "variable": "sampling.zoom.aim",
+  "before": "map_position",
+  "after": "sighting_azimuth",
+  "hypothesis": "S9 showed mis-aimed 30-degree zooms (house/sky/half pole) losing real lights; aiming from the pixel azimuth centres the pole, so the zoom light score reflects the actual pole top.",
+  "files_changed": [
+    "config/sampling.yaml"
+  ],
+  "dev_before": "see dev_current.json",
+  "dev_after": "measured in [run]",
+  "author": "orchestrator (directed)",
+  "directive": "OD-019: JC 2026-11-07 re-aim the zoom images",
+  "branch": "ref/006",
+  "branch_commit": "beea5248641da9743e5fb1bd4e0e435307d2222f",
+  "files_actually_changed": [
+    "config/sampling.yaml"
+  ],
+  "codex_thread": null
+}
