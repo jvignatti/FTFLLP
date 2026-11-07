@@ -12,13 +12,16 @@
     "montpelier_main_zoom": "2b54b236c0219f57e5ac27d26b0d9ab6a66455fb352a46e6d669918265ef789a",
     "montpelier_barre_zoom": "9195b72229cbfde4d7f68356d778e5f1648298aff4fdaa9790d16cdd7a11337e",
     "montpelier_main_zoomaim": "352f8a8dabb72b2dbc411daaa33eaadcdde8973507486ca7aec1640288f98530",
-    "montpelier_barre_zoomaim": "9a69cfa0186828b3c5c2ee54fecbbc30c097eb50502152c7bb5d7c7490cc3473"
+    "montpelier_barre_zoomaim": "9a69cfa0186828b3c5c2ee54fecbbc30c097eb50502152c7bb5d7c7490cc3473",
+    "barre_city_s_main": "090dfadd57d7e8bc8c02db53d6f6398bd510a1211fa14d5bd3fc69daee2f5a8a"
   },
   "priors": {
     "gmp_poles": "f212ad70e40ff3d594b6315b08e2df0269e76c37b6f2edef659d9ffe12a33d51",
     "gmp_lines": "872632823d460c2245796edacec59210fe9350c258b92ab374b5c80d2fb17a1f",
     "gmp_poles_montpelier_barre": "a6a4f747efc85be62c6c1b82da1194c333b9d84d478d3b007ed6382c1a41e98e",
-    "gmp_lines_montpelier_barre": "570df79ddbe6cbeab2ef42558fdce0b216708bcca696789b2f95a50bf3b01a6f"
+    "gmp_lines_montpelier_barre": "570df79ddbe6cbeab2ef42558fdce0b216708bcca696789b2f95a50bf3b01a6f",
+    "gmp_poles_barre_city_s_main": "fb3e67a49d27f75d5d372982f823edd2237c5c5082d0eb37e7ed1eb356b165bc",
+    "gmp_lines_barre_city_s_main": "e6a014c54818cf9d0e01b43a4ac04a2b275472dc6f462e74bb899c9aba944ee5"
   },
   "holdout": {
     "exam_poles.json": "b121f63b82f2568e1eaf789162449e29774fac062ad70c83e9907b30d2e7c2f3"

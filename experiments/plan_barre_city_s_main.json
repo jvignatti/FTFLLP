@@ -1,0 +1,21 @@
+{
+  "corridor": "barre_city_s_main",
+  "corridor_sha256": "7af9e165cf2937d3161adca59ca19055219706d1cd7007a8f6eed43ed82a5d27",
+  "corridor_length_m": 1824.0,
+  "sample_points": 184,
+  "metadata_status": {
+    "OK": 184
+  },
+  "unique_panos": 175,
+  "planned_image_requests": 700,
+  "billable_this_month_so_far": 2311,
+  "monthly_free_cap": 10000,
+  "max_image_requests": 9000,
+  "capture_years": {
+    "2025": 175
+  },
+  "panos_older_than_max_age": 0,
+  "estimated_cost_usd": 0.0,
+  "pre_approved_limit": 2500,
+  "needs_jc_approval": false
+}
