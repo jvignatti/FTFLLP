@@ -17,8 +17,17 @@ from src.utils.geo import to_geo, to_metric
 from src.utils.hashing import register, sha256_file
 from src.utils.io import DATA_RAW
 
-MANIFEST = DATA_RAW / "images" / "manifest.parquet"
+MANIFEST = DATA_RAW / "images" / "manifest.parquet"   # montpelier_main (kept for its registered hash)
 PANOS = DATA_RAW / "panos.parquet"
+MAIN = "montpelier_main"
+
+
+def panos_path(corridor: str = MAIN):
+    return PANOS if corridor == MAIN else DATA_RAW / corridor / "panos.parquet"
+
+
+def manifest_path(corridor: str = MAIN):
+    return MANIFEST if corridor == MAIN else DATA_RAW / corridor / "manifest.parquet"
 
 
 def discover_panos(corridor: str, cfg: dict, client: GSVClient) -> tuple[pd.DataFrame, dict]:
@@ -46,8 +55,9 @@ def discover_panos(corridor: str, cfg: dict, client: GSVClient) -> tuple[pd.Data
     df["corridor"] = corridor
     df["split"] = "DEV_VAL"  # split is applied at evaluation, never here
     df["capture_age_flag"] = df.capture_date.map(lambda d: _age_years(d) > s["max_capture_age_years"])
-    PANOS.parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(PANOS, index=False)
+    pp = panos_path(corridor)
+    pp.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(pp, index=False)
     summary = {
         "corridor": corridor, "corridor_sha256": corridor_hash,
         "corridor_length_m": round(line.length, 1), "sample_points": len(pts),
@@ -76,7 +86,8 @@ def image_keys(panos: pd.DataFrame, cfg: dict) -> list[tuple[str, ImageKey, floa
     return out
 
 
-def download_and_write_manifest(panos: pd.DataFrame, cfg: dict, client: GSVClient) -> tuple[pd.DataFrame, str]:
+def download_and_write_manifest(panos: pd.DataFrame, cfg: dict, client: GSVClient,
+                                corridor: str = MAIN) -> tuple[pd.DataFrame, str]:
     rows = []
     for pid, key, off in tqdm(image_keys(panos, cfg), desc="images"):
         path, digest, ts = client.fetch_image(key)
@@ -90,18 +101,20 @@ def download_and_write_manifest(panos: pd.DataFrame, cfg: dict, client: GSVClien
             "local_path": str(path.relative_to(DATA_RAW)),
         })
     man = pd.DataFrame(rows).sort_values(["pano_id", "heading_deg"]).reset_index(drop=True)
-    man.insert(0, "image_id", range(1, len(man) + 1))
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    man.to_parquet(MANIFEST, index=False)
-    digest = sha256_file(MANIFEST)
-    register("manifests", "montpelier_main", digest)
+    off = int(cfg["corridors"][corridor].get("image_id_offset", 0))   # image_ids unique across corridors
+    man.insert(0, "image_id", range(off + 1, off + len(man) + 1))
+    mp = manifest_path(corridor)
+    mp.parent.mkdir(parents=True, exist_ok=True)
+    man.to_parquet(mp, index=False)
+    digest = sha256_file(mp)
+    register("manifests", corridor, digest)
     return man, digest
 
 
-def load_manifest(name: str = "montpelier_main") -> tuple[pd.DataFrame, str]:
+def load_manifest(name: str = MAIN) -> tuple[pd.DataFrame, str]:
     from src.utils.hashing import verify
-    digest = verify("manifests", name, MANIFEST)
-    return pd.read_parquet(MANIFEST), digest
+    digest = verify("manifests", name, manifest_path(name))
+    return pd.read_parquet(manifest_path(name)), digest
 
 
 def _age_years(date: str | None) -> float:

@@ -11,6 +11,11 @@ corridors:
     file: "data/raw/corridors/montpelier_main.geojson"   # exported by JC from ArcGIS
     description: "Berlin Street to US-2 / River Street, Montpelier (~3 mi)"
     splits: [DEV, VAL]
+  montpelier_barre:
+    file: "data/raw/corridors/montpelier_barre.geojson"   # built from JC's 8 selected segments (PD-002)
+    description: "Barre St, Montpelier (0.9 km) — EXPLORATION area, not a benchmark; never used to tune"
+    splits: [EXPLORE]
+    image_id_offset: 1000000
   # B1, B2, B3 added when OD-001 is resolved. Imagery not downloaded until benchmark run.
 
 sampling:
@@ -34,3 +39,15 @@ http:
   max_retries: 3
   backoff_s: 2
   requests_per_second: 20
+
+zoom:   # Pole-top zoom images (JC approved 2026-11-06). Pre-registered before any zoom image exists.
+  enabled: false            # pipeline switch (one change: Stage 2 scores the zoom image instead of the 90° crop)
+  fov_deg: 30               # ~3x the pixel density of the 90° views
+  size_px: [640, 640]
+  target_height_m: 8.5      # aim at typical luminaire mounting height
+  range_window_m: [8, 20]   # choose the pano whose distance to the pole is in this window, closest to preferred
+  preferred_range_m: 12
+  fallback_range_m: [5, 30] # if no pano in the window
+  per_pole: 1               # one zoom image per predicted pole
+  position: "gmp_if_verified_else_asset"   # aim at the GMP pole when the verifier snapped it (OD-010)
+  threshold_sweep: [0.10, 0.15, 0.20, 0.25, 0.30]   # light threshold on zoom scores, chosen by proxy F1 (tie -> higher)

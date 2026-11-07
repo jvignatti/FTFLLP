@@ -67,14 +67,14 @@ def cmd_db_init(_):
     print(apply_schema())
 
 
-def cmd_register_corridor(_):
+def cmd_register_corridor(a):
     from src.utils.hashing import register, sha256_file
     from src.utils.io import load_config
     s = load_config("sampling")
-    p = REPO_ROOT / s["corridors"]["montpelier_main"]["file"]
+    p = REPO_ROOT / s["corridors"][a.corridor]["file"]
     h = sha256_file(p)
-    register("corridors", "montpelier_main", h)
-    print(f"corridors/montpelier_main registered: {h}")
+    register("corridors", a.corridor, h)
+    print(f"corridors/{a.corridor} registered: {h}")
 
 
 def cmd_register_gt(_):
@@ -89,31 +89,32 @@ def _client():
     return GSVClient(load_config("sampling"))
 
 
-def cmd_plan_manifest(_):
+def cmd_plan_manifest(a):
     from src.sampling.manifest import discover_panos
     from src.utils.io import load_config
     s = load_config("sampling")
-    _, summary = discover_panos("montpelier_main", s, _client())
+    _, summary = discover_panos(a.corridor, s, _client())
     summary["pre_approved_limit"] = PRE_APPROVED_REQUESTS
     summary["needs_jc_approval"] = summary["planned_image_requests"] > PRE_APPROVED_REQUESTS
-    write_json(EXPERIMENTS / "iter_000" / "plan.json", summary)
+    out = EXPERIMENTS / "iter_000" / "plan.json" if a.corridor == "montpelier_main" else EXPERIMENTS / f"plan_{a.corridor}.json"
+    write_json(out, summary)
     print(json.dumps(summary, indent=2))
 
 
 def cmd_download(a):
     import pandas as pd
     from src.imagery.gsv import billable_requests_total
-    from src.sampling.manifest import PANOS, download_and_write_manifest, image_keys
+    from src.sampling.manifest import download_and_write_manifest, image_keys, panos_path
     from src.utils.io import load_config
     s = load_config("sampling")
-    panos = pd.read_parquet(PANOS)
+    panos = pd.read_parquet(panos_path(a.corridor))
     keys = image_keys(panos, s)
     planned = len(keys)
     if planned > PRE_APPROVED_REQUESTS and not a.approved_by_jc:
         sys.exit(f"STOP: {planned} planned requests > {PRE_APPROVED_REQUESTS} pre-approved. Ask JC, then rerun with --approved-by-jc.")
     if billable_requests_total() + planned > s["budget"]["max_image_requests"]:
         sys.exit("STOP: would exceed sampling.budget.max_image_requests — ask JC.")
-    man, h = download_and_write_manifest(panos, s, _client())
+    man, h = download_and_write_manifest(panos, s, _client(), a.corridor)
     print(f"manifest: {len(man)} images, sha256 {h} (registered)")
 
 
@@ -199,9 +200,13 @@ def main(argv=None):
     sp = p.add_subparsers(dest="cmd", required=True)
     sp.add_parser("env-check").set_defaults(f=cmd_env_check)
     sp.add_parser("db-init").set_defaults(f=cmd_db_init)
-    sp.add_parser("register-corridor").set_defaults(f=cmd_register_corridor)
+    rc = sp.add_parser("register-corridor")
+    rc.add_argument("--corridor", default="montpelier_main")
+    rc.set_defaults(f=cmd_register_corridor)
     sp.add_parser("register-gt").set_defaults(f=cmd_register_gt)
-    sp.add_parser("plan-manifest").set_defaults(f=cmd_plan_manifest)
+    pm = sp.add_parser("plan-manifest")
+    pm.add_argument("--corridor", default="montpelier_main")
+    pm.set_defaults(f=cmd_plan_manifest)
     e = sp.add_parser("explore", help="pre-GT candidates from config/candidates.yaml (no API calls)")
     e.add_argument("--id", default="explore_001")
     e.set_defaults(f=cmd_explore)
@@ -218,6 +223,7 @@ def main(argv=None):
     q.set_defaults(f=cmd_qa_map)
     d = sp.add_parser("download")
     d.add_argument("--approved-by-jc", action="store_true")
+    d.add_argument("--corridor", default="montpelier_main")
     d.set_defaults(f=cmd_download)
     for name, fn in (("run-iter", cmd_run_iter), ("run-session", cmd_run_session)):
         r = sp.add_parser(name)

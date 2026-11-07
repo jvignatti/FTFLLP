@@ -1,0 +1,23 @@
+{
+  "corridor": "montpelier_barre",
+  "corridor_sha256": "6c358c4eea4234ee810ebaf7a43a415449637b523561dfb87637cfed3067ad81",
+  "corridor_length_m": 891.7,
+  "sample_points": 91,
+  "metadata_status": {
+    "OK": 91
+  },
+  "unique_panos": 86,
+  "planned_image_requests": 344,
+  "billable_this_month_so_far": 1092,
+  "monthly_free_cap": 10000,
+  "max_image_requests": 9000,
+  "capture_years": {
+    "2023": 2,
+    "2025": 67,
+    "2026": 17
+  },
+  "panos_older_than_max_age": 0,
+  "estimated_cost_usd": 0.0,
+  "pre_approved_limit": 2500,
+  "needs_jc_approval": false
+}

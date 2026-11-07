@@ -1,6 +1,6 @@
 {
   "chain": "chain_001",
-  "git_sha": "c5f684e9f45d7d9ca5f0e2715bb2781448888919",
+  "git_sha": "e152f9a4703df9e019b5a5668d2986c841a388c1",
   "manifest": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
   "labels": {
     "run": "explore_001/C5_gmp_verifier",
@@ -109,11 +109,65 @@
       "sweep": null,
       "runtime_s": 7745.9,
       "value": "0.6x_bbox_height"
+    },
+    {
+      "step": "S3_crop_above",
+      "change": "detection.level_1.stage_2_luminaire.crop.extend_above_frac = 0.75",
+      "value": 0.75,
+      "approved": "JC 2026-11-06 (image 939: fixture above a partial pole box)",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 328,
+        "assets_lit": 92,
+        "gmp_coverage": 0.838,
+        "gmp_median_m": 4.04,
+        "assets_per_gmp_pole": 3.31,
+        "assets_beyond_15m_of_gmp": 160,
+        "light": {
+          "labelled_lit": 56,
+          "labelled_lit_accept": 29,
+          "labelled_lit_no_light": 15,
+          "labelled_lit_not_pole": 12,
+          "precision": 0.518,
+          "recall": 0.964,
+          "f1": 0.674,
+          "lights_kept": 27,
+          "lights_total": 28,
+          "lit_unlabelled": 36
+        }
+      },
+      "accepted": true,
+      "reasons": [
+        "proxy F1 0.574 -> 0.674 (+0.100, need >= 0.03)"
+      ],
+      "sweep": [
+        {
+          "value": 0.25,
+          "f1": 0.597,
+          "precision": 0.433,
+          "recall": 0.964
+        },
+        {
+          "value": 0.5,
+          "f1": 0.637,
+          "precision": 0.475,
+          "recall": 0.964
+        },
+        {
+          "value": 0.75,
+          "f1": 0.674,
+          "precision": 0.518,
+          "recall": 0.964
+        },
+        {
+          "value": 1.0,
+          "f1": 0.674,
+          "precision": 0.518,
+          "recall": 0.964
+        }
+      ],
+      "runtime_s": 1744.3
     }
   ],
-  "final_config_changes": [
-    "detection.level_1.stage_2_luminaire.distractor_queries = ['utility pole crossarm', 'electrical transformer', 'power line insulator', 'top of a wooden utility pole']",
-    "detection.level_1.stage_2_luminaire.crop.width_rule = 0.6x_bbox_height"
-  ],
-  "status": "INTERRUPTED twice during S3 (2026-11-06) by Claude Code under low system memory. Cause found: Stage 2 sent all crops of an image through the OWLv2 processor at once (~0.65 GB host RAM per crop; 18-pole image = +12 GB). Fixed by chunking 4 crops per pass: peak +0.6 GB, scores identical to cached iter_001 within 9e-6. Resumable at S3."
+  "resumed": 1
 }

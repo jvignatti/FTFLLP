@@ -1,7 +1,8 @@
 {
   "_notes": "SHA256 of every data file used. Ground truth files are listed by name and hash only; contents never enter the repo.",
   "corridors": {
-    "montpelier_main": "025bef2e187a513afd494c83204f4a0a2e51bd86270abe24bd0d0ef66620f927"
+    "montpelier_main": "025bef2e187a513afd494c83204f4a0a2e51bd86270abe24bd0d0ef66620f927",
+    "montpelier_barre": "6c358c4eea4234ee810ebaf7a43a415449637b523561dfb87637cfed3067ad81"
   },
   "ground_truth": {},
   "manifests": {
