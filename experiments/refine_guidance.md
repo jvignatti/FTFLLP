@@ -2,7 +2,7 @@
 - ref_005: zoom/multi-view fusion, a spatial filter on the zoom light box, and a pole-score floor were tried on DEV and did not improve it.
 - Phase 2 (OD-019): re-aimed zoom images (`sampling.zoom.aim: sighting_azimuth`) were decided in ref_006: MISS (they raised YOUR DEV F1 but were rejected on the hidden set). The accepted config still uses `aim: map_position`. Do not resubmit the aim switch by itself.
 - Levers from your own advisory proposals (experiments/advise_001), one per iteration:
-  - P06: OWLv2-large (google/owlv2-large-patch14-ensemble, Apache-2.0) for the fixture stage only (Stage 2 / zoom scoring); pin the revision
+  - P06: OWLv2-large as the zoom fixture scorer was decided in ref_007: MISS. Do not resubmit it alone.
   - P09: recompute the light call after GMP merging from the merged members' sightings, instead of OR-ing the pre-merge calls
   - P11: Grounding DINO (IDEA-Research/grounding-dino-base, Apache-2.0) as the fixture scorer; pin the revision and state the licence
   - P05: a better rule for combining zoom evidence with multi-view 90° evidence (different from ref_005's attempt)
