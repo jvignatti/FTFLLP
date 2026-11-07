@@ -13,3 +13,7 @@
 **State after:** current = ref_002; iterations used 7; consecutive misses 3; stop = 3_CONSECUTIVE_MISSES
 
 AGENT-DECIDED (mechanical rule), pending JC review.
+
+## Orchestrator clarification
+
+`REJECTED_PROTOCOL` comes from the guard's empty-change check and is **not** a violation. Codex followed rule 7: it tried four fusion/verification rules on DEV (F1 0.3429, 0.2222, 0.3529, 0.2609 vs 0.3636), none improved, it reverted all and replied `NONE`, which rule 7 counts as a miss. That is the third consecutive miss in phase 2 (ref_006, ref_007, ref_008), so the loop **STOPS** (OD-018 / OD-019). No phase-2 change was accepted, so the best state is still ref_002.
