@@ -1,0 +1,227 @@
+"""One refinement iteration ref_NNN (06_refinement_protocol.md §4, §6).
+
+Stages, each committed on main: [task] -> [change] (Codex's code on branch ref/NNN) -> [guard] -> [run] -> [decision].
+The [audit] stage is run by the orchestrator (a Claude subagent) and committed afterwards.
+Codex works in a git worktree; data is shared through FTFLLP_DATA_ROOT. Codex sees DEV (its own labels) only.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from src.evaluation.run import holdout_score
+from src.priors import gmp, verify
+from src.refine.codex_runner import run_codex
+from src.utils.hashing import sha256_bytes
+from src.utils.io import DATA_PROCESSED, DATA_ROOT, EXPERIMENTS, REPO_ROOT, load_config, write_json
+
+STATE_FILE = EXPERIMENTS / "refine_state.json"
+WT_ROOT = REPO_ROOT.parent / "FTFLLP_worktrees"
+PY = Path(sys.executable)
+RULE = {"min_f1_gain": 0.01, "max_recall_drop": 0.02, "max_gmp_coverage_drop": 0.02}
+ALLOWED = ("src/", "config/", "tests/")
+FORBIDDEN = ("src/evaluation/", "tests/test_isolation.py", "tests/test_secrets.py", "config/evaluation.yaml",
+             "data/", "docs/", "experiments/", ".gitignore", "CLAUDE.md")
+
+TUNER_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["single_change", "variable", "before", "after", "hypothesis", "files_changed", "dev_before", "dev_after"],
+    "properties": {
+        "single_change": {"type": "string"}, "variable": {"type": "string"},
+        "before": {"type": "string"}, "after": {"type": "string"}, "hypothesis": {"type": "string"},
+        "files_changed": {"type": "array", "items": {"type": "string"}},
+        "dev_before": {"type": "string"}, "dev_after": {"type": "string"}}}
+
+
+def git(*a, cwd=REPO_ROOT, check=True) -> str:
+    return subprocess.run(["git", *a], cwd=cwd, check=check, capture_output=True, text=True).stdout.strip()
+
+
+def commit(msg: str):
+    git("add", "-A")
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=REPO_ROOT).returncode != 0:
+        git("commit", "-q", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        git("push", "-q", check=False)
+
+
+def state() -> dict:
+    return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+
+
+def save_state(s: dict):
+    write_json(STATE_FILE, s)
+
+
+def _env() -> dict:
+    e = dict(os.environ)
+    e["FTFLLP_DATA_ROOT"] = str(DATA_ROOT)
+    e["PYTHONIOENCODING"] = "utf-8"
+    return e
+
+
+def task_prompt(n: int, dev: dict, history: list[dict]) -> str:
+    fails = dev["failures"]
+    lines = [f"- {f['dev_id']}: your label `{f['ai_label']}`, pipeline called it {'LIT' if f['called_lit'] else 'NOT lit'}"
+             f"{'' if f['matched_pole'] else ' (no predicted pole matched)'}; images: " + ", ".join(f["images"])
+             for f in fails[:40]]
+    hist = "\n".join(f"- {h['ref']}: {h['change']} -> {h['decision']}" for h in history) or "- (none yet)"
+    return f"""You are refining a streetlight-inventory pipeline (Python, repo at the current directory) under a strict
+methodology. Read `docs/technical/06_refinement_protocol.md` first. This is iteration ref_{n:03d}.
+
+GOAL: improve the light call (does a detected pole carry a street light?) on the DEV set, which is YOUR OWN
+earlier labels of poles. Current DEV: precision {dev['dev']['precision']}, recall {dev['dev']['recall']},
+F1 {dev['dev']['f1']} (tp {dev['dev']['tp']}, fp {dev['dev']['fp']}, fn {dev['dev']['fn']}).
+
+RULES (violations are rejected and count as a miss):
+1. Make exactly ONE change: one config key, or one focused code change implementing one idea. No bundles.
+2. Edit only under src/ (never src/evaluation/), config/ (never config/evaluation.yaml), or tests/ (never
+   tests/test_isolation.py or tests/test_secrets.py). Do not edit docs/, experiments/, data/.
+3. Only Apache-2.0 / MIT / BSD dependencies; do not install new packages unless that is your one change and the
+   licence is stated.
+4. Do not look for, open or infer any human labels, holdout, ground truth or exam files. Score only with
+   `{PY} -m src.refine.devset eval` (runs the pipeline on the current code and prints DEV metrics + failures).
+5. Keep `{PY} -m pytest -q` passing.
+6. No API calls to Google (images are cached locally); do not change sampling of new imagery.
+
+Previous iterations (decided by the orchestrator on a hidden set; numbers not shown):
+{hist}
+
+Current DEV failures (first 40; open the images to see why):
+{chr(10).join(lines)}
+
+Pipeline facts: Stage 1 OWLv2 pole boxes; Stage 2 OWLv2 luminaire queries on a crop of the upper pole
+(config detection.level_1.stage_2_luminaire); zoom images per pole exist (sampling.zoom, threshold null = off);
+per-pole call = multi-view consensus (geolocation.dedup.has_luminaire_rule); accepted changes are in
+config/accepted_overrides.yaml. Detection results are cached by config, so detection changes take a few minutes.
+
+When done, reply with the JSON schema: what single change you made, the variable, before/after values,
+hypothesis, files changed, and DEV metrics before/after from devset eval."""
+
+
+def run_ref(n: int) -> dict:
+    ref = f"ref_{n:03d}"
+    exp = EXPERIMENTS / ref
+    exp.mkdir(parents=True, exist_ok=True)
+    work = DATA_PROCESSED / "refine" / ref
+    st = state()
+    # ---------------- task ----------------
+    dev_before = json.loads((DATA_PROCESSED / "refine" / "dev_current.json").read_text(encoding="utf-8"))
+    prompt = task_prompt(n, dev_before, st["history"])
+    (exp / "codex_task.md").write_text(prompt, encoding="utf-8")
+    write_json(exp / "task.json", {"ref": ref, "prompt_sha256": sha256_bytes(prompt.encode()), "base_commit": git("rev-parse", "HEAD"),
+                                   "dev_before": dev_before["dev"], "rule": RULE})
+    commit(f"{ref} [task] Codex tuning task (DEV F1 {dev_before['dev']['f1']}); prompt sha {sha256_bytes(prompt.encode())[:12]}")
+    # ---------------- change (Codex in a worktree on branch ref/NNN) ----------------
+    wt = WT_ROOT / ref
+    if wt.exists():
+        git("worktree", "remove", "--force", str(wt), check=False)
+    git("branch", "-D", f"ref/{n:03d}", check=False)
+    WT_ROOT.mkdir(parents=True, exist_ok=True)
+    git("worktree", "add", "-q", "-b", f"ref/{n:03d}", str(wt), "HEAD")
+    os.environ["FTFLLP_DATA_ROOT"] = str(DATA_ROOT)            # inherited by codex and its child processes
+    rec = run_codex(prompt, wt, work / "codex", schema=TUNER_SCHEMA, sandbox="workspace-write",
+                    extra=["--add-dir", str(DATA_ROOT)], timeout_s=5400)
+    try:
+        change = json.loads(rec["last_message"])
+    except json.JSONDecodeError:
+        change = {"single_change": "(no parseable reply)", "variable": "", "files_changed": []}
+    git("add", "-A", cwd=wt)
+    changed = git("diff", "--cached", "--name-only", cwd=wt).splitlines()
+    diff = git("diff", "--cached", cwd=wt)
+    if changed:
+        git("commit", "-q", "-m", f"{ref} [change] {change.get('single_change','')[:150]}\n\nAuthored by Codex "
+            f"(thread {rec['thread_id']}); orchestrated by Claude Code.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", cwd=wt)
+        git("push", "-q", "-u", "origin", f"ref/{n:03d}", cwd=wt, check=False)
+    (exp / "diff.patch").write_text(diff, encoding="utf-8")
+    write_json(exp / "change.json", {**change, "codex_thread": rec["thread_id"], "codex_events_sha256": rec["events_sha256"],
+                                     "branch": f"ref/{n:03d}", "branch_commit": git("rev-parse", "HEAD", cwd=wt) if changed else None,
+                                     "files_actually_changed": changed})
+    commit(f"{ref} [change] {change.get('single_change','')[:120]} (branch ref/{n:03d}, {len(changed)} files)")
+    # ---------------- guard ----------------
+    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True)
+    bad = [f for f in changed if f.startswith(FORBIDDEN) or not f.startswith(ALLOWED)]
+    guard = {"codex_returncode_0": rec["returncode"] == 0, "protected_refs_in_codex_log": rec["guard_protected_refs"],
+             "files_changed": changed, "forbidden_files": bad, "non_empty_change": bool(changed),
+             "tests_pass": t.returncode == 0, "tests_tail": t.stdout.strip().splitlines()[-1:] if t.stdout else [],
+             "one_change_declared": bool(change.get("variable")),
+             "one_change_reviewed_by_orchestrator": "PENDING"}
+    guard["auto_pass"] = (guard["codex_returncode_0"] and not guard["protected_refs_in_codex_log"] and not bad
+                          and guard["non_empty_change"] and guard["tests_pass"] and guard["one_change_declared"])
+    write_json(exp / "guard.json", guard)
+    commit(f"{ref} [guard] automatic checks {'PASS' if guard['auto_pass'] else 'FAIL'}; orchestrator diff review pending")
+    return {"ref": ref, "worktree": str(wt), "guard": guard, "change": change}
+
+
+def score_ref(n: int, orchestrator_ok: bool, review_note: str) -> dict:
+    """After the orchestrator reviewed diff.patch: run the branch, score DECIDE, decide, merge or not."""
+    ref = f"ref_{n:03d}"
+    exp = EXPERIMENTS / ref
+    wt = WT_ROOT / ref
+    st = state()
+    guard = json.loads((exp / "guard.json").read_text(encoding="utf-8"))
+    guard["one_change_reviewed_by_orchestrator"] = "PASS" if orchestrator_ok else "FAIL"
+    guard["orchestrator_note"] = review_note
+    guard["pass"] = guard["auto_pass"] and orchestrator_ok
+    write_json(exp / "guard.json", guard)
+    commit(f"{ref} [guard] orchestrator review {'PASS' if orchestrator_ok else 'FAIL'}: {review_note[:120]}")
+    if guard["pass"]:
+        out = DATA_PROCESSED / "refine" / ref / "run"
+        p = subprocess.run([str(PY), "-m", "src.refine.devset", "eval", "--out", str(out)], cwd=wt, env=_env(),
+                           capture_output=True, text=True, timeout=7200)
+        if p.returncode != 0:
+            guard["pass"] = False
+            guard["run_error"] = p.stderr[-2000:]
+            write_json(exp / "guard.json", guard)
+    if guard["pass"]:
+        dev = json.loads(p.stdout)
+        assets, obs = pd.read_parquet(out / "assets.parquet"), pd.read_parquet(out / "observations.parquet")
+        dec = holdout_score("DECIDE", assets, obs)
+        cov = verify.agreement(assets, gmp.load_poles(load_config("sampling")["crs"]["metric"]), 10.0)["gmp_coverage"]
+        metrics = {"ref": ref, "dev": dev["dev"], "decide": dec, "gmp_coverage": cov,
+                   "assets": dev["assets"], "assets_lit": dev["assets_lit"]}
+        write_json(exp / "metrics.json", metrics)
+        commit(f"{ref} [run] DECIDE P {dec['precision']} R {dec['recall']} F1 {dec['f1']}; DEV F1 {dev['dev']['f1']}")
+        prev = st["current"]
+        f1_gain = dec["f1"] - prev["decide"]["f1"]
+        rec_drop = (prev["decide"]["recall"] or 0) - (dec["recall"] or 0)
+        cov_drop = (prev["gmp_coverage"] or 0) - (cov or 0)
+        ok = f1_gain >= RULE["min_f1_gain"] - 1e-9 and rec_drop <= RULE["max_recall_drop"] + 1e-9 and cov_drop <= RULE["max_gmp_coverage_drop"] + 1e-9
+        verdict = "ACCEPT" if ok else "MISS"
+        reasons = [f"DECIDE F1 {prev['decide']['f1']} -> {dec['f1']} ({f1_gain:+.4f}, need >= {RULE['min_f1_gain']})",
+                   f"recall drop {rec_drop:+.4f} (max {RULE['max_recall_drop']})", f"GMP coverage drop {cov_drop:+.4f} (max {RULE['max_gmp_coverage_drop']})"]
+    else:
+        metrics, verdict, reasons, dev = None, "REJECTED_PROTOCOL", ["guard failed: " + json.dumps({k: v for k, v in guard.items() if k not in ('tests_tail',)})[:600]], None
+    change = json.loads((exp / "change.json").read_text(encoding="utf-8"))
+    st["history"].append({"ref": ref, "change": change.get("single_change", "")[:200], "decision": verdict})
+    st["iterations_used"] += 1
+    st["consecutive_misses"] = 0 if verdict == "ACCEPT" else st["consecutive_misses"] + 1
+    if verdict == "ACCEPT":
+        git("merge", "--no-ff", "-q", f"ref/{n:03d}", "-m", f"{ref} [decision] ACCEPT merge: {change.get('single_change','')[:120]}\n\n"
+            "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+        st["current"] = {"ref": ref, "decide": metrics["decide"], "gmp_coverage": metrics["gmp_coverage"]}
+        write_json(DATA_PROCESSED / "refine" / "dev_current.json", dev)
+    target = st["current"]["decide"]
+    st["stop"] = None
+    if (target["precision"] or 0) >= 0.98 and (target["recall"] or 0) >= 0.98:
+        st["stop"] = "TARGET_REACHED_ON_DECIDE (score EXAM once)"
+    elif st["iterations_used"] + 1 >= 20:
+        st["stop"] = "MAX_20_ITERATIONS"
+    elif st["consecutive_misses"] >= 3:
+        st["stop"] = "3_CONSECUTIVE_MISSES"
+    save_state(st)
+    (exp / "decision.md").write_text(
+        f"# {ref} — {verdict}\n\n**Change (Codex):** {change.get('single_change','')}\n\n**Variable:** {change.get('variable','')} "
+        f"({change.get('before','')} → {change.get('after','')})\n\n**Hypothesis:** {change.get('hypothesis','')}\n\n"
+        f"**Decision rule:** {RULE}\n\n" + "\n".join(f"- {r}" for r in reasons) +
+        f"\n\n**State after:** current = {st['current']['ref']}; iterations used {st['iterations_used']}; "
+        f"consecutive misses {st['consecutive_misses']}; stop = {st['stop']}\n\nAGENT-DECIDED (mechanical rule), pending JC review.\n",
+        encoding="utf-8")
+    commit(f"{ref} [decision] {verdict}: {reasons[0][:140]}")
+    git("worktree", "remove", "--force", str(wt), check=False)
+    return {"ref": ref, "verdict": verdict, "reasons": reasons, "metrics": metrics, "state": st}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -10,9 +11,18 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = REPO_ROOT / "config"
-DATA_RAW = REPO_ROOT / "data" / "raw"
-DATA_PROCESSED = REPO_ROOT / "data" / "processed"
+# Refinement worktrees (code on a branch) point at the main checkout's data with FTFLLP_DATA_ROOT,
+# so images and caches are shared without links. Default: this checkout's data/.
+DATA_ROOT = Path(os.environ.get("FTFLLP_DATA_ROOT") or REPO_ROOT / "data")
+DATA_RAW = DATA_ROOT / "raw"
+DATA_PROCESSED = DATA_ROOT / "processed"
 EXPERIMENTS = REPO_ROOT / "experiments"
+
+
+def data_path(rel: str) -> Path:
+    """Resolve a config path like 'data/raw/corridors/x.geojson' against DATA_ROOT (shared across worktrees)."""
+    rel = rel.replace("\\", "/")
+    return DATA_ROOT / rel[len("data/"):] if rel.startswith("data/") else REPO_ROOT / rel
 
 CONFIG_NAMES = ("sampling", "detection", "geolocation", "evaluation")
 

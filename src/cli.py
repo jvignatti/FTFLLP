@@ -71,7 +71,8 @@ def cmd_register_corridor(a):
     from src.utils.hashing import register, sha256_file
     from src.utils.io import load_config
     s = load_config("sampling")
-    p = REPO_ROOT / s["corridors"][a.corridor]["file"]
+    from src.utils.io import data_path
+    p = data_path(s["corridors"][a.corridor]["file"])
     h = sha256_file(p)
     register("corridors", a.corridor, h)
     print(f"corridors/{a.corridor} registered: {h}")

@@ -10,13 +10,13 @@ from shapely.ops import linemerge
 
 from src.utils.geo import bearing_deg
 from src.utils.hashing import verify
-from src.utils.io import REPO_ROOT
+from src.utils.io import data_path
 
 
 def load_corridor(name: str, sampling_cfg: dict) -> tuple[LineString, str]:
     """Return (line in metric CRS, sha256). Refuses an unregistered or changed file."""
     rel = sampling_cfg["corridors"][name]["file"]
-    path = REPO_ROOT / rel
+    path = data_path(rel)
     if not path.exists():
         raise FileNotFoundError(f"{rel} missing — JC exports it from ArcGIS (hard blocker 1)")
     digest = verify("corridors", name, path)
@@ -52,4 +52,4 @@ def offset_from_line(line: LineString, x: float, y: float) -> float:
 
 
 def corridor_path(name: str, sampling_cfg: dict) -> Path:
-    return REPO_ROOT / sampling_cfg["corridors"][name]["file"]
+    return data_path(sampling_cfg["corridors"][name]["file"])
