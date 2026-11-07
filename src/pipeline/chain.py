@@ -162,7 +162,7 @@ def run() -> dict:
     calls0, t0 = billable_requests_total(), time.time()
     log = {"chain": cid, "git_sha": git_sha(), "manifest": man_hash, "labels": {
         "run": LABEL_RUN, "sightings": len(L), "by_label": L.drop_duplicates("src").label.value_counts().to_dict(),
-        "snapshot_sha256": sha256_bytes(snap_b), "decisions_in_snapshot": len(snap)},
+        "snapshot_sha256": sha256_bytes(snap_b), "decisions_in_snapshot": len(json.loads(snap_b))},
         "steps": []}
 
     def save(name, obs, assets):
