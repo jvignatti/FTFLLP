@@ -84,7 +84,7 @@ In ref_003 Codex submitted a change that its own DEV evaluation showed was worse
 
 ## ref_006 — 2026-11-07 — MISS
 
-- **Change (Codex):** Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
+- **Change (orchestrator, directed by JC — OD-019):** Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
 - **Variable:** sampling.zoom.aim (map_position → sighting_azimuth)
 - **DECIDE:** precision 0.5 [0.314, 0.686], recall 0.7059 [0.469, 0.867], F1 0.5854
 - **Rule:** DECIDE F1 0.6667 -> 0.5854 (-0.0813, need >= 0.01); recall drop +0.1765 (max 0.02); GMP coverage drop +0.0000 (max 0.02)

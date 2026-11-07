@@ -84,5 +84,6 @@
     "stop": "3_CONSECUTIVE_MISSES",
     "consecutive_misses": 3
   },
-  "max_phase_iterations": 20
+  "max_phase_iterations": 20,
+  "cap_accounting": "phase iterations used = 1 (iter_001) + refs (iterations_used). Cap 20 => refs stop at ref_020 (iterations_used 19). Now: 6 used, 14 remaining."
 }

@@ -250,7 +250,7 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
         st["stop"] = "3_CONSECUTIVE_MISSES"
     save_state(st)
     (exp / "decision.md").write_text(
-        f"# {ref} — {verdict}\n\n**Change (Codex):** {change.get('single_change','')}\n\n**Variable:** {change.get('variable','')} "
+        f"# {ref} — {verdict}\n\n**Change ({change.get('author', 'Codex')}):** {change.get('single_change','')}\n\n**Variable:** {change.get('variable','')} "
         f"({change.get('before','')} → {change.get('after','')})\n\n**Hypothesis:** {change.get('hypothesis','')}\n\n"
         f"**Decision rule:** {RULE}\n\n" + "\n".join(f"- {r}" for r in reasons) +
         f"\n\n**State after:** current = {st['current']['ref']}; iterations used {st['iterations_used']}; "
@@ -267,12 +267,12 @@ def record_registry(ref: str, verdict: str, metrics: dict | None, change: dict, 
     from src.tracking import experiment as ex
     d = (metrics or {}).get("decide") or {}
     ex.append_registry({
-        "iter_id": ref, "date": ex.today(), "level": 1, "model": "OWLv2 base + Codex-tuned config/code",
+        "iter_id": ref, "date": ex.today(), "level": 1, "model": "OWLv2 base; change by " + change.get("author", "Codex"),
         "change_description": change.get("single_change", "")[:200], "hypothesis": change.get("hypothesis", "")[:200],
         "split_evaluated": "DECIDE (JC holdout)", "luminaire_recall": d.get("recall"), "precision": d.get("precision"),
         "f1": d.get("f1"), "accepted": verdict == "ACCEPT", "kill_switch_verdict": verdict,
         "images_used": 1092, "notes": "AGENT-DECIDED (06_refinement_protocol.md), pending JC review"})
-    ex.append_log(f"## {ref} — {ex.today()} — {verdict}\n\n- **Change (Codex):** {change.get('single_change','')}\n"
+    ex.append_log(f"## {ref} — {ex.today()} — {verdict}\n\n- **Change ({change.get('author', 'Codex')}):** {change.get('single_change','')}\n"
                   f"- **Variable:** {change.get('variable','')} ({change.get('before','')} → {change.get('after','')})\n"
                   f"- **DECIDE:** precision {d.get('precision')} {d.get('precision_ci95')}, recall {d.get('recall')} "
                   f"{d.get('recall_ci95')}, F1 {d.get('f1')}\n- **Rule:** " + "; ".join(reasons) +

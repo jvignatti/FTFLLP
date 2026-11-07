@@ -1,6 +1,6 @@
 # ref_006 — MISS
 
-**Change (Codex):** Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
+**Change (orchestrator, directed by JC — OD-019):** Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
 
 **Variable:** sampling.zoom.aim (map_position → sighting_azimuth)
 
