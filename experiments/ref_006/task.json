@@ -1,0 +1,12 @@
+{
+  "ref": "ref_006",
+  "directed_by": "OD-019: JC 2026-11-07 re-aim the zoom images",
+  "author": "orchestrator (Claude Code)",
+  "prompt_sha256": "5da04702a127b8ddd7a9e9f0a49b12c15d4d7ce8ff063880a1d7cb70ced0083a",
+  "base_commit": "aac6421453108b2a25cbea90e01ec15dcefed4f8",
+  "rule": {
+    "min_f1_gain": 0.01,
+    "max_recall_drop": 0.02,
+    "max_gmp_coverage_drop": 0.02
+  }
+}

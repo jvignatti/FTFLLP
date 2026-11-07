@@ -1,0 +1,1 @@
+DIRECTED ITERATION (OD-019: JC 2026-11-07 re-aim the zoom images). Single change, implemented by the orchestrator: Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
