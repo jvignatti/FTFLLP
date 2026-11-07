@@ -1,0 +1,18 @@
+{
+  "codex_returncode_0": true,
+  "protected_refs_in_codex_log": [],
+  "files_changed": [
+    "config/sampling.yaml"
+  ],
+  "forbidden_files": [],
+  "non_empty_change": true,
+  "tests_pass": true,
+  "tests_tail": [
+    "56 passed, 1 skipped in 6.33s"
+  ],
+  "tests_run_by": "orchestrator",
+  "one_change_declared": true,
+  "one_change_reviewed_by_orchestrator": "PENDING",
+  "note": "directed iteration: no Codex call",
+  "auto_pass": true
+}
