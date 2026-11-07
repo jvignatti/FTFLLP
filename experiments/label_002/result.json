@@ -1,0 +1,26 @@
+{
+  "label_id": "label_002",
+  "labels": 240,
+  "by_label": {
+    "no_light": 52,
+    "light": 32,
+    "unsure": 36,
+    "not_pole": 120
+  },
+  "mean_confidence": 0.91,
+  "agreement_with_JC_on_DECIDE": {
+    "split": "DECIDE",
+    "compared": 54,
+    "ai_unsure": 2,
+    "light_vs_not_accuracy": 0.9038,
+    "accuracy_ci95": [
+      0.794,
+      0.958
+    ],
+    "three_way_accuracy": 0.9038,
+    "ai_light_precision": 0.8333,
+    "ai_light_recall": 0.8824
+  },
+  "training_gate": "PASSED",
+  "labels_file_sha256": "bbe9b48cfb8e66db07d5efcd70920f353b31916470905735869fad0e8d3a69d0"
+}
