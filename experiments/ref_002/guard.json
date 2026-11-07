@@ -1,0 +1,14 @@
+{
+  "codex_returncode_0": true,
+  "protected_refs_in_codex_log": [],
+  "files_changed": [],
+  "forbidden_files": [],
+  "non_empty_change": false,
+  "tests_pass": true,
+  "tests_tail": [
+    "56 passed, 1 skipped in 5.61s"
+  ],
+  "one_change_declared": false,
+  "one_change_reviewed_by_orchestrator": "PENDING",
+  "auto_pass": false
+}
