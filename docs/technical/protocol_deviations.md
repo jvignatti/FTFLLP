@@ -59,3 +59,11 @@
 **Residual risk:** the orchestrator knows the first EXAM result, so two looks are weaker evidence than one. A fresh, unbiased exam set (≈150 poles from all predicted poles, labelled by JC) would remove this. It is recommended in the final report §7 and stays open.
 **Disposition:** pre-declared; pending JC ratification.
 **Disposition update (2026-11-07, end of phase 2):** no phase-2 change was accepted. The orchestrator verified that the current pipeline output is identical to the EXAM-scored state (`83a5a5f`) and **did not read EXAM a second time**. The pre-declared second look was therefore not used, and EXAM has still been read exactly once.
+
+## PD-005 — Benchmark corridor selected by the orchestrator (on JC's delegation)
+
+**Date:** 2026-11-07
+**Protocol:** CLAUDE.md Hard Blocker 1: the corridor is exported by JC; Claude Code does not draw or infer it.
+**What happened:** JC delegated the choice ("choose another town or path, perhaps in Barre or Waterbury"). CC compared official VCGI road segments by length, continuity and GMP coverage, and selected **all** segments named S MAIN ST in Barre City (11 OBJECTIDs: 12979, 13005, 13009, 13028, 13122, 13167, 13221, 13254, 13326, 13408, 13466). They were merged without adding or moving a vertex. Nothing was drawn.
+**Impact:** none on Montpelier results. B1's extent is a whole named street chosen before any imagery was seen.
+**Disposition:** pending JC confirmation of the corridor (preview available on request).

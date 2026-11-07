@@ -179,3 +179,17 @@
 - **Re-aimed zoom** (JC-directed): each pole's zoom image is aimed from the pole's direction in its own best Street View sighting (pixel → azimuth, no map-position error). It runs as one iteration, implemented by the orchestrator and decided by the DECIDE rule like any other change.
 - **Codex proposals:** Codex writes improvement proposals (methods, data sources, new databases). The orchestrator reviews them for licence, terms and isolation. Proposals that only change the pipeline go into the guidance file; anything needing a new data source or spend goes to JC.
 **Owner:** JC
+
+## OD-020 — Benchmark B1: Barre City S Main St, labelled prediction-blind by JC
+
+**Status:** CLOSED 2026-11-07 — decided by JC ("choose another town or path, perhaps in Barre or Waterbury, and I will qualify the runs; after that we can establish that as a benchmark and move back to Montpelier with a fresh run with that criteria"). Partly resolves OD-001.
+**Choice (orchestrator, on JC's delegation):** Barre City **S Main St**, 11 VCGI road segments, 1,824 m, GMP territory with 88 GMP poles within 30 m. Barre City N Main St (3.5 km) would exceed the remaining request cap (~1,700 vs 1,563). Waterbury N Main St is broken into 10 pieces.
+**Frozen before any imagery:** `config/frozen/b1_barre_frozen.yaml` = the ref_002 state (best accepted). It is never changed for B1.
+**Labelling criteria (pre-registered; the same criteria apply to the fresh Montpelier run):**
+1. Candidate set = **every predicted pole** (lit or not) **plus every GMP pole with no predicted pole within 10 m**, so missed poles and missed lights can be labelled. This removes the predicted-lit bias of the Montpelier exam (phase-2 report finding 1).
+2. JC labels each candidate light / no_light / not_pole / unsure. The pipeline's light call is hidden in the labelling view.
+3. JC can also mark a light the candidate set missed entirely (`missed_light`), with a note.
+4. Labelling imagery: the 90° sightings plus a zoom image aimed for display (re-aimed from the sighting for predicted poles, aimed at the GMP position for GMP-only candidates).
+5. B1 is scored **once** with the frozen config, reported with Wilson intervals, and **never used to choose or tune anything**.
+**Budget:** about 1,100 Street View requests (720 for 90° views, ~180 pipeline zooms, ~180 display zooms, plus GMP-only candidates), within the 1,563 left under OD-018.
+**Owner:** JC
