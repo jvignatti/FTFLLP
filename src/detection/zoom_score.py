@@ -10,7 +10,7 @@ from tqdm import tqdm
 
 from src.detection.owlv2 import OWLv2, set_determinism
 from src.utils.hashing import sha256_obj
-from src.utils.io import DATA_PROCESSED, DATA_RAW
+from src.utils.io import DATA_PROCESSED, DATA_RAW, cache_lookup
 
 CACHE = DATA_PROCESSED / "cache"
 
@@ -20,7 +20,7 @@ def score_zoom(zman: pd.DataFrame, zhash: str, det_cfg: dict, batch: int = 4) ->
     s2 = l1["stage_2_luminaire"]
     lum_q, dis_q = list(s2["queries"]), list(s2.get("distractor_queries") or [])
     key = sha256_obj({"zoom": zhash, "rev": l1["revision"], "lum": lum_q, "dis": dis_q, "seed": det_cfg["random_seed"]})
-    p = CACHE / f"zoom_{key}.parquet"
+    p = cache_lookup(f"zoom_{key}.parquet")
     if p.exists():
         return pd.read_parquet(p)
     set_determinism(det_cfg["random_seed"])

@@ -15,10 +15,10 @@ from pathlib import Path
 import pandas as pd
 
 from src.utils.hashing import sha256_file
-from src.utils.io import DATA_PROCESSED
+from src.utils.io import DATA_PROCESSED, SHARED_PROCESSED
 from src.utils.polematch import light_metrics
 
-DEVSET = DATA_PROCESSED / "refine" / "devset.json"
+DEVSET = SHARED_PROCESSED / "refine" / "devset.json"   # read-only for sandboxed worktrees
 MIN_CONFIDENCE = 0.7
 
 

@@ -12,7 +12,7 @@ import pandas as pd
 from src.dedup.dbscan import consolidate
 from src.geolocation.locate import geolocate
 from src.utils.hashing import sha256_obj
-from src.utils.io import CONFIG_DIR, DATA_PROCESSED, load_all_configs
+from src.utils.io import CONFIG_DIR, DATA_PROCESSED, cache_lookup, load_all_configs
 
 import yaml
 
@@ -42,7 +42,7 @@ def detection_key(cfgs: dict, manifest_hash: str) -> str:
 def get_detections(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str) -> tuple[pd.DataFrame, str]:
     from src.detection.owlv2 import run_detection
     key = detection_key(cfgs, manifest_hash)
-    p = CACHE / f"det_{key}.parquet"
+    p = cache_lookup(f"det_{key}.parquet")
     if p.exists():
         return pd.read_parquet(p), key
     det = run_detection(manifest, cfgs["detection"], cfgs["detection"]["level_1"]["revision"])
@@ -61,7 +61,7 @@ def with_base_pixels(det: pd.DataFrame, det_key: str, cfgs: dict, manifest: pd.D
         from src.detection.sam2_base import refine_bases
         l2 = cfgs["detection"]["level_2"]
         key = sha256_obj({"det": det_key, "sam": l2["segmenter_model_id"], "rev": l2["segmenter_revision"]})
-        p = CACHE / f"sam_{key}.parquet"
+        p = cache_lookup(f"sam_{key}.parquet")
         if p.exists():
             sam = pd.read_parquet(p)
         else:

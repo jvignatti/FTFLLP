@@ -15,7 +15,16 @@ CONFIG_DIR = REPO_ROOT / "config"
 # so images and caches are shared without links. Default: this checkout's data/.
 DATA_ROOT = Path(os.environ.get("FTFLLP_DATA_ROOT") or REPO_ROOT / "data")
 DATA_RAW = DATA_ROOT / "raw"
-DATA_PROCESSED = DATA_ROOT / "processed"
+SHARED_PROCESSED = DATA_ROOT / "processed"
+# A sandboxed worktree may not be allowed to write to the shared data root: it then writes to a local
+# processed dir (FTFLLP_PROCESSED_ROOT) and still READS shared caches (see cache_lookup).
+DATA_PROCESSED = Path(os.environ.get("FTFLLP_PROCESSED_ROOT") or SHARED_PROCESSED)
+
+
+def cache_lookup(name: str) -> Path:
+    """Path of a cache file: the local copy if present, else the shared one if present, else the local path."""
+    local, shared = DATA_PROCESSED / "cache" / name, SHARED_PROCESSED / "cache" / name
+    return local if local.exists() or not shared.exists() else shared
 EXPERIMENTS = REPO_ROOT / "experiments"
 
 

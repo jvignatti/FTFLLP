@@ -125,8 +125,16 @@ def run_ref(n: int) -> dict:
     WT_ROOT.mkdir(parents=True, exist_ok=True)
     git("worktree", "add", "-q", "-b", f"ref/{n:03d}", str(wt), "HEAD")
     os.environ["FTFLLP_DATA_ROOT"] = str(DATA_ROOT)            # inherited by codex and its child processes
-    rec = run_codex(prompt, wt, work / "codex", schema=TUNER_SCHEMA, sandbox="workspace-write",
-                    extra=["--add-dir", str(DATA_ROOT)], timeout_s=5400)
+    # Windows: the 'elevated' sandbox needs an admin setup refresh that fails unattended (ref_002 attempt 1);
+    # the unelevated sandbox works but cannot write outside the worktree, so the pipeline writes to a
+    # git-ignored local processed dir in the worktree and reads shared images/caches (src/utils/io.py).
+    os.environ["FTFLLP_PROCESSED_ROOT"] = str(wt / "data" / "processed_local")
+    try:
+        rec = run_codex(prompt, wt, work / "codex", schema=TUNER_SCHEMA, sandbox="workspace-write",
+                        extra=["-c", 'windows.sandbox="unelevated"', "-c", "shell_environment_policy.inherit=all"],
+                        timeout_s=5400)
+    finally:
+        os.environ.pop("FTFLLP_PROCESSED_ROOT", None)
     try:
         change = json.loads(rec["last_message"])
     except json.JSONDecodeError:
