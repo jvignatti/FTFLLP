@@ -1,0 +1,15 @@
+{
+  "codex_returncode_0": true,
+  "protected_refs_in_codex_log": [],
+  "files_changed": [],
+  "forbidden_files": [],
+  "non_empty_change": false,
+  "tests_pass": true,
+  "tests_tail": [
+    "56 passed, 1 skipped in 5.47s"
+  ],
+  "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)",
+  "one_change_declared": true,
+  "one_change_reviewed_by_orchestrator": "PENDING",
+  "auto_pass": false
+}
