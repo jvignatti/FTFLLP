@@ -126,7 +126,7 @@ async function loadRun() {
     BYKEY[a.asset_key] = a;
     MARK[a.asset_key] = L.circleMarker([a.lat, a.lon], style(a)).addTo(assetLayer)
       .on('click', () => select(a.asset_key))
-      .bindTooltip(`asset ${a.asset_key} · lum ${a.luminaire_score.toFixed(2)}`);
+      .bindTooltip(`asset ${a.asset_key} · lum ${a.luminaire_score.toFixed(2)}${a.zoom_score != null ? ' · zoom ' + a.zoom_score.toFixed(2) : ''}`);
   });
   if (ASSETS.length) map.fitBounds(L.latLngBounds(ASSETS.map(a => [a.lat, a.lon])).pad(0.05));
   buildQueue(); CUR = null; $('#sightings').innerHTML = ''; $('#decisions').style.display = 'none'; $('#noteRow').style.display='none';
@@ -144,8 +144,9 @@ function buildQueue() {
 
 function drawBoxes(ctx, s, scale) {
   ctx.lineWidth = Math.max(2, 2 * scale);
-  ctx.strokeStyle = '#d63bd6'; const p = s.pole_box; ctx.strokeRect(p[0]*scale, p[1]*scale, (p[2]-p[0])*scale, (p[3]-p[1])*scale);
-  ctx.strokeStyle = '#f2c200'; const l = s.lum_box; ctx.strokeRect(l[0]*scale, l[1]*scale, (l[2]-l[0])*scale, (l[3]-l[1])*scale);
+  const p = s.pole_box, l = s.lum_box;
+  if (p) { ctx.strokeStyle = '#d63bd6'; ctx.strokeRect(p[0]*scale, p[1]*scale, (p[2]-p[0])*scale, (p[3]-p[1])*scale); }
+  if (l) { ctx.strokeStyle = '#f2c200'; ctx.strokeRect(l[0]*scale, l[1]*scale, (l[2]-l[0])*scale, (l[3]-l[1])*scale); }
 }
 
 async function select(key) {
@@ -167,9 +168,13 @@ async function select(key) {
   ss.forEach((s, i) => {
     SIGHT[s.obs_id] = s;
     const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<div class="muted">#${i+1} · image ${s.image_id} · heading ${s.heading}° · ${s.capture_date} · range ${s.range_m ?? '—'} m · ${s.method}
-      <br>pole ${s.pole_score} "${s.pole_query}" · light ${s.luminaire_score} "${s.luminaire_query}"</div>
-      <canvas width="640" height="640"></canvas>
+    card.innerHTML = s.zoom
+      ? `<div class="muted"><b>ZOOM (FOV 30°, aimed at the pole top)</b> · image ${s.image_id} · heading ${s.heading}° · ${s.capture_date} · ${s.range_m} m from pano
+         <br>zoom light score ${s.luminaire_score ?? '—'} "${s.luminaire_query ?? ''}"</div>`
+      : `<div class="muted">#${i+1} · image ${s.image_id} · heading ${s.heading}° · ${s.capture_date} · range ${s.range_m ?? '—'} m · ${s.method}
+      <br>pole ${s.pole_score} "${s.pole_query}" · light ${s.luminaire_score} "${s.luminaire_query}"</div>`;
+    card.innerHTML += `
+<canvas width="640" height="640"></canvas>
       <div class="row lab">Yellow box is a light?
         <button data-v="light">✓ light</button><button data-v="no_light">✗ not a light</button><button data-v="unsure">? unsure</button></div>`;
     box.appendChild(card);
@@ -224,7 +229,7 @@ document.addEventListener('keydown', e => {
 });
 (async () => {
   const runs = await j('/api/runs');
-  $('#run').innerHTML = runs.map(r => `<option ${r === 'explore_001/C5_gmp_verifier' ? 'selected' : ''}>${r}</option>`).join('');
+  $('#run').innerHTML = runs.map(r => `<option ${r === 'apply_chain_001/montpelier_main' ? 'selected' : ''}>${r}</option>`).join('');
   await loadRun();
 })();
 </script>

@@ -1,6 +1,6 @@
 {
   "chain": "chain_001",
-  "git_sha": "e152f9a4703df9e019b5a5668d2986c841a388c1",
+  "git_sha": "765877d37dc4ef4bf93f73f05f20d64d0e29bf07",
   "manifest": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
   "labels": {
     "run": "explore_001/C5_gmp_verifier",
@@ -346,6 +346,77 @@
       ],
       "sweep": null,
       "runtime_s": 1.0
+    },
+    {
+      "step": "S9_zoom",
+      "change": "sampling.zoom.threshold = 0.1",
+      "value": 0.1,
+      "approved": "JC 2026-11-06 (zoomed pole-top images; up to 800 requests incl. Barre St)",
+      "kind": "light_step",
+      "metrics": {
+        "assets": 303,
+        "assets_lit": 87,
+        "gmp_coverage": 0.828,
+        "gmp_median_m": 0.0,
+        "assets_per_gmp_pole": 3.06,
+        "assets_beyond_15m_of_gmp": 153,
+        "light": {
+          "labelled_lit": 45,
+          "labelled_lit_accept": 25,
+          "labelled_lit_no_light": 15,
+          "labelled_lit_not_pole": 5,
+          "precision": 0.556,
+          "recall": 0.857,
+          "f1": 0.674,
+          "lights_kept": 24,
+          "lights_total": 28,
+          "lit_unlabelled": 42
+        },
+        "gmp_status": {
+          "unverified": 172,
+          "verified": 75,
+          "challenge": 49,
+          "gmp_position_challenged": 7
+        }
+      },
+      "accepted": false,
+      "reasons": [
+        "lost 3 JC-accepted lights (max 2)",
+        "proxy F1 0.740 -> 0.674 (-0.066, need >= 0.03)"
+      ],
+      "sweep": [
+        {
+          "value": 0.1,
+          "f1": 0.674,
+          "precision": 0.556,
+          "recall": 0.857
+        },
+        {
+          "value": 0.15,
+          "f1": 0.665,
+          "precision": 0.558,
+          "recall": 0.821
+        },
+        {
+          "value": 0.2,
+          "f1": 0.667,
+          "precision": 0.579,
+          "recall": 0.786
+        },
+        {
+          "value": 0.25,
+          "f1": 0.656,
+          "precision": 0.606,
+          "recall": 0.714
+        },
+        {
+          "value": 0.3,
+          "f1": 0.632,
+          "precision": 0.621,
+          "recall": 0.643
+        }
+      ],
+      "runtime_s": 90.8
     }
   ],
   "resumed": 1,
@@ -357,5 +428,5 @@
     "geolocation.gmp_prior.enabled = True",
     "geolocation.dedup.has_luminaire_rule = consensus_2"
   ],
-  "status": "COMPLETE S0-S8 (2026-11-06). The run ended on a false alarm in the no-API-calls check: it counted the Barre St download running in parallel. 0 requests were made for this chain's images; check fixed to count only this manifest."
+  "runtime_s": 90.8
 }

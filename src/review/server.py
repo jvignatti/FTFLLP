@@ -32,8 +32,8 @@ _lock = threading.Lock()
 
 def _runs() -> dict[str, Path]:
     out = {}
-    for d in (sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("chain_*/*"))
-              + sorted(DATA_PROCESSED.glob("iterations/*"))):
+    for d in (sorted(DATA_PROCESSED.glob("apply_*/*")) + sorted(DATA_PROCESSED.glob("chain_*/*"))
+              + sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*"))):
         if (d / "assets.parquet").exists():
             out[f"{d.parent.name}/{d.name}"] = d
     return out
@@ -42,10 +42,24 @@ def _runs() -> dict[str, Path]:
 class Store:
     def __init__(self):
         self.crs = load_config("sampling")["crs"]["metric"]
-        m = pd.read_parquet(DATA_RAW / "images" / "manifest.parquet")
+        # every manifest (all corridors + zoom); image_ids are unique across them by construction
+        files = dict.fromkeys([DATA_RAW / "images" / "manifest.parquet",      # dedupe: images/ matches */ too
+                               *sorted(DATA_RAW.glob("*/manifest.parquet")),
+                               *sorted((DATA_RAW / "zoom").glob("*_zoom_manifest.parquet"))])
+        mans = [pd.read_parquet(p) for p in files if p.exists()]
+        m = pd.concat(mans, ignore_index=True)
+        assert m.image_id.is_unique, "image_id collision across manifests"
         self.paths = dict(zip(m.image_id.astype(int), m.local_path))
         self.meta = m.set_index("image_id")
+        self.zoom_scores = self._zoom_scores()
         self.cache: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
+
+    def _zoom_scores(self) -> pd.DataFrame:
+        """Zoom light boxes from every cached zoom score file (image_id -> box, score)."""
+        fs = sorted((DATA_PROCESSED / "cache").glob("zoom_*.parquet"))
+        if not fs:
+            return pd.DataFrame()
+        return pd.concat([pd.read_parquet(f) for f in fs]).drop_duplicates("zoom_image_id", keep="last").set_index("zoom_image_id")
 
     def run(self, name: str):
         runs = _runs()
@@ -60,11 +74,22 @@ class Store:
             self.cache[name] = (a, o)
         return self.cache[name]
 
+    def _zoom_for(self, name: str, x: float, y: float) -> int:
+        corridor = "montpelier_barre" if "barre" in name else "montpelier_main"
+        z = self.meta[(self.meta.index >= {"montpelier_main": 2000000, "montpelier_barre": 3000000}[corridor])
+                      & (self.meta.index < {"montpelier_main": 3000000, "montpelier_barre": 4000000}[corridor])]
+        if z.empty or "target_x" not in z:
+            return -1
+        d = np.hypot(z.target_x.to_numpy() - x, z.target_y.to_numpy() - y)
+        k = int(np.argmin(d))
+        return int(z.index[k]) if d[k] <= 3.0 else -1
+
     def assets(self, name: str) -> list[dict]:
         a, _ = self.run(name)
         cols = ["asset_key", "lat", "lon", "has_luminaire", "luminaire_score", "pole_score", "n_observations",
                 "n_panos", "capture_date_min", "capture_date_max"]
         extra = [c for c in ("gmp_status", "gmp_id", "detection_offset_m", "merged_assets") if c in a]
+        extra += [c for c in ("zoom_score", "n_lit_sightings") if c in a]
         recs = a[cols + extra].replace({np.nan: None}).to_dict("records")
         for r in recs:
             r["asset_key"] = int(r["asset_key"])
@@ -76,9 +101,21 @@ class Store:
         row = a[a.asset_key == key]
         if row.empty:
             raise KeyError(key)
+        out = []
+        zid = int(row.iloc[0].get("zoom_image_id", -1)) if "zoom_image_id" in row else -1
+        if zid <= 0:   # runs without zoom applied: attach the zoom image aimed at this pole, if any
+            zid = self._zoom_for(name, float(row.iloc[0].x), float(row.iloc[0].y))
+        if zid > 0 and zid in self.paths:
+            mm = self.meta.loc[zid]
+            z = self.zoom_scores.loc[zid] if zid in self.zoom_scores.index else None
+            out.append({"obs_id": f"zoom_{zid}", "image_id": zid, "zoom": True, "pano_id": mm.pano_id,
+                        "heading": round(float(mm.heading_deg), 1), "capture_date": mm.capture_date,
+                        "pole_box": None, "lum_box": None if z is None else [float(z.zx0), float(z.zy0), float(z.zx1), float(z.zy1)],
+                        "pole_score": None, "luminaire_score": None if z is None else round(float(z.zoom_score), 3),
+                        "luminaire_query": None if z is None else z.zoom_query, "pole_query": "zoom (FOV 30°)",
+                        "range_m": round(float(mm.distance_m), 1), "method": "zoom"})
         members = [m for m in row.iloc[0].member_obs if m in o.index]
         s = o.loc[members].sort_values(["luminaire_score", "pole_score"], ascending=False)
-        out = []
         for r in s.itertuples():
             mm = self.meta.loc[int(r.image_id)]
             out.append({
