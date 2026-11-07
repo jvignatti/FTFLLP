@@ -8,6 +8,6 @@ index 1c58c61..13e5ad2 100644
  zoom:   # Pole-top zoom images (JC approved 2026-11-06). Pre-registered before any zoom image exists.
 -  threshold: null           # pipeline switch, ONE key: null = off; a number = poles with a zoom image are called lit
 +  threshold: 0.15           # pipeline switch, ONE key: null = off; a number = poles with a zoom image are called lit
-                             # iff their zoom light score >= threshold (others keep the 90Â° call)
-   fov_deg: 30               # ~3x the pixel density of the 90Â° views
+                             # iff their zoom light score >= threshold (others keep the 90° call)
+   fov_deg: 30               # ~3x the pixel density of the 90° views
    size_px: [640, 640]

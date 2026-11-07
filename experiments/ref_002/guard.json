@@ -21,5 +21,6 @@
     "verdict": "FALSE POSITIVE (orchestrator-verified)",
     "evidence": "Both matches (holdout dir path, holdout env var name) occur only in the OUTPUT of Get-Content docs/technical/06_refinement_protocol.md, which the task told Codex to read; no command references them. The location was removed from agent-readable docs in e2dc1e7."
   },
-  "pass": true
+  "pass": true,
+  "orchestrator_note_correction": "CORRECTION: the 'garbled degree sign' defect noted above was an artifact of the orchestrator's diff capture (git output decoded with the Windows codepage). Codex's file is correct UTF-8 (branch ref/002 has no garbling). diff.patch re-captured as UTF-8; harness fixed to decode git output as UTF-8."
 }

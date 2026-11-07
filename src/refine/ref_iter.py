@@ -40,7 +40,8 @@ TUNER_SCHEMA = {
 
 
 def git(*a, cwd=REPO_ROOT, check=True) -> str:
-    return subprocess.run(["git", *a], cwd=cwd, check=check, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *a], cwd=cwd, check=check, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace").stdout.strip()   # git emits UTF-8; not the Windows codepage
 
 
 def commit(msg: str):
