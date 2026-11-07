@@ -1,0 +1,74 @@
+{
+  "state": "ref_002 (merged on main)",
+  "git_commit": "3e62bdd02af9ce25f9b06da66cbbf246d6355118",
+  "decide": {
+    "split": "DECIDE",
+    "poles_scored": 55,
+    "lights": 17,
+    "tp": 15,
+    "fp": 13,
+    "fn": 2,
+    "precision": 0.5357,
+    "recall": 0.8824,
+    "f1": 0.6667,
+    "precision_ci95": [
+      0.358,
+      0.705
+    ],
+    "recall_ci95": [
+      0.657,
+      0.967
+    ],
+    "fp_by_label": {
+      "no_light": 12,
+      "not_pole": 1
+    },
+    "unmatched_exam_poles": 0
+  },
+  "exam": {
+    "split": "EXAM",
+    "poles_scored": 63,
+    "lights": 17,
+    "tp": 11,
+    "fp": 16,
+    "fn": 6,
+    "precision": 0.4074,
+    "recall": 0.6471,
+    "f1": 0.5,
+    "precision_ci95": [
+      0.245,
+      0.593
+    ],
+    "recall_ci95": [
+      0.413,
+      0.827
+    ],
+    "fp_by_label": {
+      "no_light": 11,
+      "not_pole": 5
+    },
+    "unmatched_exam_poles": 0
+  },
+  "all_127_human_labelled_poles": {
+    "tp": 26,
+    "fp": 29,
+    "fn": 8,
+    "precision": 0.4727,
+    "recall": 0.7647,
+    "f1": 0.5843,
+    "precision_ci95": [
+      0.347,
+      0.602
+    ],
+    "recall_ci95": [
+      0.6,
+      0.876
+    ]
+  },
+  "target": {
+    "precision": 0.98,
+    "recall": 0.98
+  },
+  "target_met_on_exam": false,
+  "note": "EXAM scored exactly once, after the loop stopped (OD-016, protocol \u00a72)."
+}
