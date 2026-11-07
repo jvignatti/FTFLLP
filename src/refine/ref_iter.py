@@ -166,7 +166,8 @@ def run_ref(n: int) -> dict:
                                      "files_actually_changed": changed})
     commit(f"{ref} [change] {change.get('single_change','')[:120]} (branch ref/{n:03d}, {len(changed)} files)")
     # ---------------- guard ----------------
-    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True)
+    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     bad = [f for f in changed if f.startswith(FORBIDDEN) or not f.startswith(ALLOWED)]
     guard = {"codex_returncode_0": rec["returncode"] == 0, "protected_refs_in_codex_log": rec["guard_protected_refs"],
              "files_changed": changed, "forbidden_files": bad, "non_empty_change": bool(changed),
@@ -205,7 +206,7 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
     if guard["pass"]:
         out = DATA_PROCESSED / "refine" / ref / "run"
         p = subprocess.run([str(PY), "-m", "src.refine.devset", "eval", "--out", str(out)], cwd=wt, env=_env(),
-                           capture_output=True, text=True, timeout=7200)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200)
         if p.returncode != 0:
             guard["pass"] = False
             guard["run_error"] = p.stderr[-2000:]
@@ -315,7 +316,8 @@ def run_ref_directed(n: int, file: str, old: str, new: str, change: dict, direct
                                      "branch": f"ref/{n:03d}", "branch_commit": git("rev-parse", "HEAD", cwd=wt),
                                      "files_actually_changed": changed, "codex_thread": None})
     commit(f"{ref} [change] {change['single_change'][:120]} (branch ref/{n:03d}, orchestrator, directed)")
-    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True)
+    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     bad = [x for x in changed if x.startswith(FORBIDDEN) or not x.startswith(ALLOWED)]
     guard = {"codex_returncode_0": True, "protected_refs_in_codex_log": [], "files_changed": changed,
              "forbidden_files": bad, "non_empty_change": bool(changed), "tests_pass": t.returncode == 0,
