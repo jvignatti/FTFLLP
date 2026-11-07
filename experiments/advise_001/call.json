@@ -1,0 +1,15 @@
+{
+  "returncode": 0,
+  "thread_id": "01a1b6b0-b6a4-7821-9f1a-59a5e1379851",
+  "prompt_sha256": "299cdacab0b5a19f6110f412117f44cb7ac100474891d5efa350c9d44630ba60",
+  "images": [],
+  "schema_sha256": "9d4b1e727fd174ffece14ff16fad9b1a18c59ab7622e7c9a7a9f85b17b6a518b",
+  "events_sha256": "aeb1c12b60b4c45b871f48764db838c79ce52843a75c136198accac2b32bcd20",
+  "events_lines": 26,
+  "last_message_sha256": "45da96c115b34b97131aae6363e0aa578eb0fc2433541ec4802f4bf0d6f0b2fc",
+  "guard_protected_refs": [
+    "FTFLLP_GT_DIR",
+    "decisions.jsonl"
+  ],
+  "guard_pass": false
+}

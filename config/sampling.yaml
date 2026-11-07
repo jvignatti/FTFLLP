@@ -44,6 +44,8 @@ zoom:   # Pole-top zoom images (JC approved 2026-11-06). Pre-registered before a
   threshold: 0.15           # pipeline switch, ONE key: null = off; a number = poles with a zoom image are called lit
                             # iff their zoom light score >= threshold (others keep the 90° call)
   fov_deg: 30               # ~3x the pixel density of the 90° views
+  aim: map_position         # map_position (aim at the predicted pole position) | sighting_azimuth (OD-019 re-aim:
+                            # aim from the pole's pixel azimuth in its own best sighting)
   size_px: [640, 640]
   target_height_m: 8.5      # aim at typical luminaire mounting height
   range_window_m: [8, 20]   # choose the pano whose distance to the pole is in this window, closest to preferred

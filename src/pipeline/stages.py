@@ -108,7 +108,7 @@ def apply_zoom(assets: pd.DataFrame, cfgs: dict, corridor: str) -> pd.DataFrame:
     from src.detection.zoom_score import score_zoom
     from src.sampling.zoom import load_zoom_manifest
     z = cfgs["sampling"]["zoom"]
-    zman, zh = load_zoom_manifest(corridor)
+    zman, zh = load_zoom_manifest(corridor, z.get("aim", "map_position"))
     a = assets.copy()
     a["zoom_image_id"], a["zoom_score"] = -1, np.nan
     if zman is None:
