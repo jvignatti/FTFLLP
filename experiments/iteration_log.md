@@ -99,3 +99,12 @@ In ref_003 Codex submitted a change that its own DEV evaluation showed was worse
 - **Rule:** DECIDE F1 0.6667 -> 0.6829 (+0.0162, need >= 0.01); recall drop +0.0589 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
 - **State:** current ref_002, iterations used 6, consecutive misses 2, stop None
 - AGENT-DECIDED, pending JC review.
+
+## ref_008 — 2026-11-07 — REJECTED_PROTOCOL
+
+- **Change (Codex):** NONE
+- **Variable:** None retained (Original zoom light-call rule → Unchanged; all candidates reverted; working tree clean.)
+- **DECIDE:** precision None None, recall None None, F1 None
+- **Rule:** guard failed: {"codex_returncode_0": true, "protected_refs_in_codex_log": [], "files_changed": [], "forbidden_files": [], "non_empty_change": false, "tests_pass": true, "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)", "one_change_declared": true, "one_change_reviewed_by_orchestrator": "PASS", "auto_pass": false, "orchestrator_note": "Codex reply NONE (rule 7): four fusion/verification candidates on DEV scored F1 0.3429, 0.2222, 0.3529, 0.2609 vs baseline 0.3636; all reverted; empty diff. Count
+- **State:** current ref_002, iterations used 7, consecutive misses 3, stop 3_CONSECUTIVE_MISSES
+- AGENT-DECIDED, pending JC review.

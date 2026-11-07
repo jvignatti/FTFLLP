@@ -58,11 +58,16 @@
       "ref": "ref_007",
       "change": "Use pinned OWLv2-large for zoom fixture scoring only. Apache-2.0; loaded offline. Tests: 56 passed, 1 skipped with process-local directory-permission workaround; unmodified pytest remains blocked by 8",
       "decision": "MISS"
+    },
+    {
+      "ref": "ref_008",
+      "change": "NONE",
+      "decision": "REJECTED_PROTOCOL"
     }
   ],
-  "iterations_used": 6,
-  "consecutive_misses": 2,
-  "stop": null,
+  "iterations_used": 7,
+  "consecutive_misses": 3,
+  "stop": "3_CONSECUTIVE_MISSES",
   "devset": {
     "source": "label_002",
     "sha256": "a7110ff57bae01234deda80af1c2db204632558c9b7c7cc928b1586ef8741518",
