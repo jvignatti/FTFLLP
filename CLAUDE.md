@@ -12,7 +12,7 @@ This is a methodology-driven system. It follows the FTFLFD discipline: one chang
 
 Before any refinement work, read `docs/technical/06_refinement_protocol.md`: it governs this phase (roles, DECIDE/EXAM holdout, per-stage commits, stop rules). Where it conflicts with the rules below, it wins, by JC's decisions OD-015 … OD-018:
 - Codex (OpenAI) may see Street View images, label them and tune the pipeline; Claude Code orchestrates and guards the method.
-- JC's 127 reviewed poles are exam material in `$FTFLLP_HOLDOUT_DIR`, read only by `src/evaluation/`, with the same isolation as ground truth.
+- JC's 127 reviewed poles are exam material stored outside the repo, read only by `src/evaluation/`, with the same isolation as ground truth.
 - Fine-tuning on AI labels of non-exam poles is allowed after a written zero-shot exhaustion note.
 
 ## Core Principles (Non-Negotiable)

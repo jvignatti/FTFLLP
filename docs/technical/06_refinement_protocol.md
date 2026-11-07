@@ -20,7 +20,7 @@ JC accepted that Codex sees Street View imagery (OD-015). Images are never commi
 
 - **Human labels (exam material):** 127 physical poles on Berlin St / River St, merged across JC's two rounds. Where JC disagreed with himself (4 poles), the later decision wins. Labels: light / no_light / not_pole / unsure (unsure is excluded from scoring).
 - **Split:** the corridor is cut into 200 m blocks along the line. Blocks are assigned to **DECIDE** or **EXAM** with a fixed seed so each side gets about half the lights. DECIDE scores every iteration. EXAM is scored once, when DECIDE reaches the target or the loop stops.
-- **Storage:** `$FTFLLP_HOLDOUT_DIR` (default `D:/Personal/FTFLLP_HOLDOUT`), outside the repo, SHA256 registered. Read only by `src/evaluation/holdout.py`, enforced by `tests/test_isolation.py`.
+- **Storage:** a location outside the repo that only `src/evaluation/holdout.py` knows, SHA256 registered. Enforced by `tests/test_isolation.py`. Its path and name are deliberately not written in any document an agent reads.
 - **AI labels:** Codex labels every predicted pole that is not an exam pole (within 3 m of one, or sharing a sighting with one). Codex also labels the DECIDE poles blind, only to measure how well it agrees with JC. Those labels are never used for training.
 - **Barre St** stays exploration: observed, never tuned on, never trained on.
 
