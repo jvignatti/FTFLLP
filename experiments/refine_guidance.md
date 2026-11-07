@@ -1,8 +1,9 @@
 - The zoom light threshold (`sampling.zoom.threshold`) has been decided three times: 0.15 (ACCEPT, ref_002), 0.20 (MISS, ref_003) and 0.10 (MISS, ref_004). Do not change it again unless your change is something else that makes a new threshold necessary.
-- Look at WHY the failing poles fail (open their images) and change the mechanism, not a dial. Levers not yet tried:
-  - what Stage 2 looks for: luminaire / distractor query wording, on the 90° crops or on the zoom frame
-  - where in the zoom frame a light box may be: a fixture sits at the pole top or at the end of an arm, not on spans of wire or on trees
-  - zoom frames where the pole is not centred (mis-aimed zoom): fall back to the 90° call instead of trusting the zoom
-  - how the zoom evidence and the multi-view 90° evidence are combined into one call per pole
-  - dropping weak pole detections that are not poles at all (e.g. a pole-score floor)
+- ref_005: zoom/multi-view fusion, a spatial filter on the zoom light box, and a pole-score floor were tried on DEV and did not improve it.
+- Phase 2 (OD-019): zoom images re-aimed from each pole's pixel azimuth in its own sighting are available (`sampling.zoom.aim: sighting_azimuth`). Whether that switch is kept is decided in ref_006 before your next turn; build on the current config.
+- Levers from your own advisory proposals (experiments/advise_001), one per iteration:
+  - P06: OWLv2-large (google/owlv2-large-patch14-ensemble, Apache-2.0) for the fixture stage only (Stage 2 / zoom scoring); pin the revision
+  - P09: recompute the light call after GMP merging from the merged members' sightings, instead of OR-ing the pre-merge calls
+  - P11: Grounding DINO (IDEA-Research/grounding-dino-base, Apache-2.0) as the fixture scorer; pin the revision and state the licence
+  - P05: a better rule for combining zoom evidence with multi-view 90° evidence (different from ref_005's attempt)
 - One idea per iteration. Keep it only if it improves DEV F1.
