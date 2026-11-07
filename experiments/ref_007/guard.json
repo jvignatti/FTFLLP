@@ -1,0 +1,18 @@
+{
+  "codex_returncode_0": true,
+  "protected_refs_in_codex_log": [],
+  "files_changed": [
+    "src/detection/owlv2.py",
+    "src/detection/zoom_score.py"
+  ],
+  "forbidden_files": [],
+  "non_empty_change": true,
+  "tests_pass": true,
+  "tests_tail": [
+    "56 passed, 1 skipped in 5.46s"
+  ],
+  "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)",
+  "one_change_declared": true,
+  "one_change_reviewed_by_orchestrator": "PENDING",
+  "auto_pass": true
+}
