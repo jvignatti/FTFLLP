@@ -19,12 +19,16 @@ def score_zoom(zman: pd.DataFrame, zhash: str, det_cfg: dict, batch: int = 4) ->
     l1 = det_cfg["level_1"]
     s2 = l1["stage_2_luminaire"]
     lum_q, dis_q = list(s2["queries"]), list(s2.get("distractor_queries") or [])
-    key = sha256_obj({"zoom": zhash, "rev": l1["revision"], "lum": lum_q, "dis": dis_q, "seed": det_cfg["random_seed"]})
+    # Apache-2.0: use the larger fixture scorer without changing Stage-1 pole detection.
+    model_id = "google/owlv2-large-patch14-ensemble"
+    revision = "95e26936e865f87db1742128404b3c035d47d89d"
+    key = sha256_obj({"zoom": zhash, "model": model_id, "rev": revision, "lum": lum_q, "dis": dis_q, "seed": det_cfg["random_seed"]})
     p = cache_lookup(f"zoom_{key}.parquet")
     if p.exists():
         return pd.read_parquet(p)
     set_determinism(det_cfg["random_seed"])
-    m = OWLv2(l1["model_id"], l1["revision"], det_cfg["device"] if torch.cuda.is_available() else "cpu")
+    m = OWLv2(model_id, revision, det_cfg["device"] if torch.cuda.is_available() else "cpu",
+              local_files_only=True)
     rows = []
     ids, paths = zman.image_id.tolist(), [DATA_RAW / x for x in zman.local_path]
     for i in tqdm(range(0, len(ids), batch), desc="zoom"):

@@ -33,11 +33,11 @@ def set_determinism(seed: int):
 
 
 class OWLv2:
-    def __init__(self, model_id: str, revision: str, device: str):
+    def __init__(self, model_id: str, revision: str, device: str, *, local_files_only: bool = False):
         from transformers import Owlv2ForObjectDetection, Owlv2Processor
         self.device = device
-        self.processor = Owlv2Processor.from_pretrained(model_id, revision=revision)
-        self.model = Owlv2ForObjectDetection.from_pretrained(model_id, revision=revision).to(device).eval()
+        self.processor = Owlv2Processor.from_pretrained(model_id, revision=revision, local_files_only=local_files_only)
+        self.model = Owlv2ForObjectDetection.from_pretrained(model_id, revision=revision, local_files_only=local_files_only).to(device).eval()
 
     @torch.inference_mode()
     def raw(self, images: list[Image.Image], queries: list[str]):
