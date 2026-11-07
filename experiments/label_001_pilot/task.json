@@ -1,0 +1,14 @@
+{
+  "label_id": "label_001_pilot",
+  "state": "data\\processed\\apply_chain_001\\montpelier_main",
+  "manifest": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
+  "zoom_manifest": "2b54b236c0219f57e5ac27d26b0d9ab6a66455fb352a46e6d669918265ef789a",
+  "targets": 12,
+  "targets_decide_blind": 6,
+  "targets_unlabelled": 6,
+  "exam_poles_excluded": 63,
+  "batch_size": 6,
+  "prompt_template_sha256": "d0db90cd096f7c2897505a814755fb8c2af1d7b27f755d7b2d49621b31350687",
+  "schema_sha256": "99866903e2f420431376d31773a962405334d18ba0af29f6552683e9c7578574",
+  "pilot": true
+}
