@@ -89,6 +89,9 @@ RULES (violations are rejected and count as a miss):
    `{PY} -m src.refine.devset eval` (runs the pipeline on the current code and prints DEV metrics + failures).
 5. Keep `{PY} -m pytest -q` passing.
 6. No API calls to Google (images are cached locally); do not change sampling of new imagery.
+7. Submit only a change that IMPROVES DEV F1 over the current value. Try as many candidate ideas as you like on
+   DEV (revert each one you discard), keep the single best. If nothing improves DEV, revert everything and reply
+   with single_change "NONE" (that round counts as a miss).
 
 Previous iterations (decided by the orchestrator on a hidden set; numbers not shown):
 {hist}
