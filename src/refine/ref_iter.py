@@ -239,10 +239,11 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
         st["current"] = {"ref": ref, "decide": metrics["decide"], "gmp_coverage": metrics["gmp_coverage"]}
         write_json(DATA_PROCESSED / "refine" / "dev_current.json", dev)
     target = st["current"]["decide"]
+    goal = st.get("target", {"precision": 0.98, "recall": 0.98})      # phase 2: 0.90 / 0.90 (OD-019)
     st["stop"] = None
-    if (target["precision"] or 0) >= 0.98 and (target["recall"] or 0) >= 0.98:
-        st["stop"] = "TARGET_REACHED_ON_DECIDE (score EXAM once)"
-    elif st["iterations_used"] + 1 >= 20:
+    if (target["precision"] or 0) >= goal["precision"] and (target["recall"] or 0) >= goal["recall"]:
+        st["stop"] = f"TARGET_REACHED_ON_DECIDE ({goal['precision']}/{goal['recall']}; score EXAM)"
+    elif st["iterations_used"] + 1 >= st.get("max_phase_iterations", 20):
         st["stop"] = "MAX_20_ITERATIONS"
     elif st["consecutive_misses"] >= 3:
         st["stop"] = "3_CONSECUTIVE_MISSES"
@@ -276,3 +277,52 @@ def record_registry(ref: str, verdict: str, metrics: dict | None, change: dict, 
                   f"{d.get('recall_ci95')}, F1 {d.get('f1')}\n- **Rule:** " + "; ".join(reasons) +
                   f"\n- **State:** current {st['current']['ref']}, iterations used {st['iterations_used']}, "
                   f"consecutive misses {st['consecutive_misses']}, stop {st['stop']}\n- AGENT-DECIDED, pending JC review.\n")
+
+
+def run_ref_directed(n: int, file: str, old: str, new: str, change: dict, directive: str) -> dict:
+    """An iteration whose single change is directed by JC and implemented by the orchestrator (not Codex).
+    Same stages, guard, decision rule and audit as a Codex iteration; the [change] commit names the author."""
+    ref = f"ref_{n:03d}"
+    exp = EXPERIMENTS / ref
+    exp.mkdir(parents=True, exist_ok=True)
+    task = f"DIRECTED ITERATION ({directive}). Single change, implemented by the orchestrator: {change['single_change']}"
+    (exp / "codex_task.md").write_bytes(task.encode("utf-8"))
+    write_json(exp / "task.json", {"ref": ref, "directed_by": directive, "author": "orchestrator (Claude Code)",
+                                   "prompt_sha256": sha256_bytes(task.encode()), "base_commit": git("rev-parse", "HEAD"),
+                                   "rule": RULE})
+    commit(f"{ref} [task] directed change ({directive}): {change['single_change'][:120]}")
+    wt = WT_ROOT / ref
+    if wt.exists():
+        git("worktree", "remove", "--force", str(wt), check=False)
+    git("branch", "-D", f"ref/{n:03d}", check=False)
+    WT_ROOT.mkdir(parents=True, exist_ok=True)
+    git("worktree", "add", "-q", "-b", f"ref/{n:03d}", str(wt), "HEAD")
+    f = wt / file
+    txt = f.read_text(encoding="utf-8")
+    if txt.count(old) != 1:
+        raise RuntimeError(f"directed edit must match exactly once in {file}")
+    f.write_bytes(txt.replace(old, new).encode("utf-8"))
+    git("add", "-A", cwd=wt)
+    changed = git("diff", "--cached", "--name-only", cwd=wt).splitlines()
+    diff = git("diff", "--cached", cwd=wt)
+    msg = (f"{ref} [change] {change['single_change'][:150]}" + "\n\n" +
+           f"Authored by the orchestrator on JC's directive ({directive})." + "\n\n" +
+           "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    git("commit", "-q", "-m", msg, cwd=wt)
+    git("push", "-q", "-u", "origin", f"ref/{n:03d}", cwd=wt, check=False)
+    (exp / "diff.patch").write_bytes(diff.encode("utf-8"))
+    write_json(exp / "change.json", {**change, "author": "orchestrator (directed)", "directive": directive,
+                                     "branch": f"ref/{n:03d}", "branch_commit": git("rev-parse", "HEAD", cwd=wt),
+                                     "files_actually_changed": changed, "codex_thread": None})
+    commit(f"{ref} [change] {change['single_change'][:120]} (branch ref/{n:03d}, orchestrator, directed)")
+    t = subprocess.run([str(PY), "-m", "pytest", "-q"], cwd=wt, env=_env(), capture_output=True, text=True)
+    bad = [x for x in changed if x.startswith(FORBIDDEN) or not x.startswith(ALLOWED)]
+    guard = {"codex_returncode_0": True, "protected_refs_in_codex_log": [], "files_changed": changed,
+             "forbidden_files": bad, "non_empty_change": bool(changed), "tests_pass": t.returncode == 0,
+             "tests_tail": t.stdout.strip().splitlines()[-1:] if t.stdout else [],
+             "tests_run_by": "orchestrator", "one_change_declared": True,
+             "one_change_reviewed_by_orchestrator": "PENDING", "note": "directed iteration: no Codex call"}
+    guard["auto_pass"] = not bad and guard["non_empty_change"] and guard["tests_pass"]
+    write_json(exp / "guard.json", guard)
+    commit(f"{ref} [guard] automatic checks {'PASS' if guard['auto_pass'] else 'FAIL'} (directed iteration)")
+    return {"ref": ref, "guard": guard}
