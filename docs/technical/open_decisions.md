@@ -139,3 +139,33 @@
 - (c) Review a different stretch or town (not a benchmark) for training labels; keep Montpelier VAL clean.
 **Recommendation:** (b) for tonight's refinement, (c) before any Level 3 training.
 **Owner:** JC
+
+---
+
+### Decisions recorded 2026-11-06 — AI refinement phase (protocol: `06_refinement_protocol.md`)
+
+## OD-015 — Codex (OpenAI) sees Street View imagery, labels and tunes
+
+**Status:** CLOSED 2026-11-06 — decided by JC
+**Decision:** Codex may look at Street View images, label them, and tune the pipeline. Claude keeps the discipline, guidance and accountability. JC: "both images codex and labeling, also tuning, claude control the discipline, the guidance and the accountability."
+**Effect on earlier decisions:** narrows OD-007. Images still stay on this machine's disk and are never committed or published, but image content is now sent to OpenAI for labeling and tuning. The README "no paid vision API" line and `docs/policy/01_licensing_and_terms.md` are updated to say so. JC accepts the Google Maps Platform terms risk for this proof of concept.
+**Owner:** JC
+
+## OD-016 — Accuracy target and its answer key
+
+**Status:** CLOSED 2026-11-06 — decided by JC
+**Decision:** target is light-call precision ≥ 0.98 **and** recall ≥ 0.98. All 127 human-labelled poles are exam material, never used for tuning or training: spatial blocks are split into DECIDE (scores each iteration) and EXAM (scored once at the end). Wilson 95% intervals are always reported. With ~16 lights per side, the intervals will be wide, and the final report must say so.
+**Known bias:** human labels come from predicted-lit lists, so recall is measured only over lights detected at least once.
+**Owner:** JC
+
+## OD-017 — Fine-tuning on human + AI labels (exception to the Level 3 rule)
+
+**Status:** CLOSED 2026-11-06 — decided by JC ("yes, on yours + AI labels")
+**Decision:** after a zero-shot plateau and a written exhaustion note, models may be fine-tuned. Because JC's labels are the exam (OD-016), training uses **AI labels only**, on non-exam poles, and only if Codex agrees with JC on the DECIDE poles at ≥ 0.90 light/no-light accuracy. Apache-2.0 / MIT / BSD only.
+**Owner:** JC
+
+## OD-018 — Stop rules for the autonomous refinement loop
+
+**Status:** CLOSED 2026-11-06 — decided by JC (keep CLAUDE.md caps)
+**Decision:** at most 20 phase iterations (ref_002 … ref_020); stop after 3 consecutive misses; at most 2,000 more Street View requests ($0 within the free tier); every CLAUDE.md hard rule still applies. On any stop: full report, then wait for JC.
+**Owner:** JC

@@ -25,6 +25,10 @@
 - Google's terms also restrict storing and caching Street View content. To iterate within budget, this POC kept images on one local machine. That is a risk the project owner accepted knowingly for the POC only (OD-007). The images were never committed or shared and are **deleted at the end of Phase 1**.
 - **This is not a production path.** A real statewide inventory built on Street View would need an agreement with Google. Otherwise it should use an imagery source the implementing team has rights to (VTrans ARAN, Mapillary, state oblique imagery; OD-003). The pipeline keeps imagery behind `src/imagery/` so that swap is one module.
 
+### 2.2 AI refinement phase (OD-015, 2026-11-06)
+
+From the refinement phase on, Street View image content is sent to OpenAI (Codex) so it can label poles and tune the pipeline. Images still live only on the local machine and are never committed or published. JC accepted this added terms risk for the POC. A production run must use imagery the implementing team has rights to send to its AI providers.
+
 ## 3. Models and dependencies
 
 - Only Apache 2.0 / MIT / BSD dependencies and weights in the pipeline.

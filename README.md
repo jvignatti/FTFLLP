@@ -11,7 +11,7 @@ Detect every pole along a road, decide which ones carry a street-lighting fixtur
 - **Phase:** 1 — proof of concept
 - **Pilot corridor:** Berlin Street to US-2 / River Street, Montpelier (~3 mi)
 - **Imagery:** Google Street View Static API (POC only; see `docs/policy/01_licensing_and_terms.md`)
-- **Models:** open-source zero-shot detection (no Claude API, no paid vision API)
+- **Models:** open-source detection (OWLv2, Apache-2.0). From the AI refinement phase on, Codex (OpenAI) labels images and tunes the pipeline under Claude Code's methodology guard (OD-015)
 - **Hardware:** single RTX 3090 server
 
 ## How It Works
@@ -44,7 +44,7 @@ See `CLAUDE.md` for the full specification and `docs/technical/03_tonight_runboo
 
 ## Limitations, stated openly
 
-This is a small-sample proof of concept, not a production system. It used Google Street View on a few corridors to see whether the method works. To iterate within budget, it kept images locally, which Google's terms restrict; that risk was accepted for the POC only, and the images are deleted at the end of Phase 1. A real implementation would need an agreement with Google or a different imagery source. See `docs/policy/01_licensing_and_terms.md`.
+This is a small-sample proof of concept, not a production system. It used Google Street View on a few corridors to see whether the method works. To iterate within budget, it kept images locally, which Google's terms restrict; that risk was accepted for the POC only, and the images are deleted at the end of Phase 1. A real implementation would need an agreement with Google or a different imagery source. In the refinement phase, image content was also sent to OpenAI (Codex) for labeling and tuning, a risk the project owner accepted for the POC (OD-015). See `docs/policy/01_licensing_and_terms.md`.
 
 No open streetlight data exists for Montpelier, so the ground truth was built by hand from mixed sources. Each point records its source, and points confirmed only from Street View are reported separately (OD-008).
 
