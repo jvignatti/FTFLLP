@@ -1,0 +1,15 @@
+{
+  "single_change": "NONE",
+  "variable": "None retained",
+  "before": "Baseline code",
+  "after": "Baseline code; all candidates reverted, git diff clean",
+  "hypothesis": "Tested zoom/multi-view fusion, spatial filtering, and pole-score gating; none improved DEV F1. Tests: 48 passed, 1 skipped, 8 setup errors from temporary-directory permissions.",
+  "files_changed": [],
+  "dev_before": "precision=0.2857, recall=0.5000, F1=0.3636; tp=6, fp=15, fn=6",
+  "dev_after": "precision=0.2857, recall=0.5000, F1=0.3636; tp=6, fp=15, fn=6",
+  "codex_thread": "01a1b437-7f56-7360-baf8-2777371c9aa6",
+  "codex_events_sha256": "c6876653df8c04ba859da6acb5aa4e81b30c2c5fdd42ff22d65f4b9064519d7f",
+  "branch": "ref/005",
+  "branch_commit": null,
+  "files_actually_changed": []
+}
