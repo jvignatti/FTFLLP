@@ -1,0 +1,15 @@
+{
+  "single_change": "None; execution environment blocked access before the required protocol could be read.",
+  "variable": "",
+  "before": "",
+  "after": "",
+  "hypothesis": "No change attempted because the protocol could not be read. Shell process creation failed with setup refresh errors; the Node fallback also crashed.",
+  "files_changed": [],
+  "dev_before": "User-reported: precision 0.1667, recall 0.1667, F1 0.1667 (tp 2, fp 10, fn 10). Not independently verified.",
+  "dev_after": "Unavailable: devset eval and pytest could not run.",
+  "codex_thread": "01a1b42a-ad6f-7203-99c6-89224a15faea",
+  "codex_events_sha256": "c7cc8531de308a8ac8a087dbdb465d2772e57c0c49aee787f4d5e9e886ff5473",
+  "branch": "ref/002",
+  "branch_commit": null,
+  "files_actually_changed": []
+}
