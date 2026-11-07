@@ -61,3 +61,12 @@ Decisions use proxy rules fixed before the run: light = JC audit labels, frozen 
 ## Process change — 2026-11-07, before ref_004 (orchestrator)
 
 In ref_003 Codex submitted a change that its own DEV evaluation showed was worse (F1 0.3636 → 0.3333); DECIDE confirmed it (MISS). From ref_004 on, the Codex task brief adds rule 7: submit only a change that improves DEV F1; try and revert candidates on DEV; reply NONE if nothing improves (counts as a miss). Selection stays on DEV (Codex's own labels); DECIDE remains the only decision set.
+
+## ref_004 — 2026-11-06 — MISS
+
+- **Change (Codex):** Lowered the cached zoom-image light-confidence threshold. Tests: 48 passed, 1 skipped, 8 temporary-directory permission setup errors; workspace-local retry also blocked. Full-suite pass remains unverified.
+- **Variable:** sampling.zoom.threshold (0.15 → 0.10)
+- **DECIDE:** precision 0.5 [0.332, 0.668], recall 0.8824 [0.657, 0.967], F1 0.6383
+- **Rule:** DECIDE F1 0.6667 -> 0.6383 (-0.0284, need >= 0.01); recall drop +0.0000 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
+- **State:** current ref_002, iterations used 3, consecutive misses 2, stop None
+- AGENT-DECIDED, pending JC review.

@@ -38,10 +38,15 @@
       "ref": "ref_003",
       "change": "Raised zoom light-confidence threshold. DEV F1 declined. Tests: 48 passed, 1 skipped, 8 temporary-directory permission errors; retry also blocked by permissions.",
       "decision": "MISS"
+    },
+    {
+      "ref": "ref_004",
+      "change": "Lowered the cached zoom-image light-confidence threshold. Tests: 48 passed, 1 skipped, 8 temporary-directory permission setup errors; workspace-local retry also blocked. Full-suite pass remains unveri",
+      "decision": "MISS"
     }
   ],
-  "iterations_used": 2,
-  "consecutive_misses": 1,
+  "iterations_used": 3,
+  "consecutive_misses": 2,
   "stop": null,
   "devset": {
     "source": "label_002",
