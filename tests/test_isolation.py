@@ -175,3 +175,31 @@ def test_notebooks_do_not_touch_gt():
         if p.is_file() and p.suffix in (".py", ".ipynb"):
             txt = p.read_text(encoding="utf-8", errors="ignore")
             assert GT_ENV not in txt and "ground_truth" not in txt, p
+
+
+HOLDOUT_ENV = "FTFLLP_" + "HOLDOUT_DIR"
+
+
+def test_holdout_dir_only_in_holdout_module():
+    """JC's exam labels (OD-016) have the same isolation as GT."""
+    bad = [str(p.relative_to(ROOT)) for p in _py(SRC)
+           if p.name != "holdout.py" and (HOLDOUT_ENV in p.read_text(encoding="utf-8")
+                                         or "FTFLLP_" + "HOLDOUT" in p.read_text(encoding="utf-8"))]
+    assert not bad, f"holdout location referenced outside src/evaluation/holdout.py: {bad}"
+
+
+def test_holdout_module_imported_only_inside_evaluation():
+    bad = []
+    for p in _outside_eval():
+        mods = _imports(p)
+        txt = p.read_text(encoding="utf-8")
+        if any(m.startswith("src.evaluation.holdout") for m in mods) or re.search(r"evaluation\s*import\s*[^\n]*\bholdout\b", txt):
+            bad.append(str(p.relative_to(ROOT)))
+    assert not bad, f"holdout imported outside src/evaluation: {bad}"
+
+
+def test_no_human_labels_inside_repo():
+    """Raw review decisions and label snapshots must live in the holdout dir, not the repo tree."""
+    hits = [str(p.relative_to(ROOT)) for p in (ROOT / "data").rglob("*")
+            if p.name in ("decisions.jsonl", "labels_snapshot.json", "exam_poles.json")]
+    assert not hits, hits

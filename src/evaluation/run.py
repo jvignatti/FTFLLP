@@ -39,3 +39,16 @@ def register_gt(eval_cfg: dict) -> dict[str, str]:
 
 def gt_env_status() -> dict[str, str]:
     return gtm.env_status()
+
+
+# --- human-label exam (OD-016); the pipeline and the refinement loop reach it only through these ---
+def holdout_score(split: str, assets, obs) -> dict:
+    from src.evaluation import holdout
+    if split not in ("DECIDE", "EXAM"):
+        raise ValueError(split)
+    return holdout.score(split, assets, obs)
+
+
+def holdout_exclusion_mask(assets, obs):
+    from src.evaluation import holdout
+    return holdout.exclusion_mask(assets, obs)

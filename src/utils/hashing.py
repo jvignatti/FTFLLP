@@ -12,7 +12,7 @@ from pathlib import Path
 from src.utils.io import DATA_RAW, read_json, write_json
 
 REGISTRY = DATA_RAW / "file_hashes.json"
-CATEGORIES = ("corridors", "ground_truth", "manifests", "priors")
+CATEGORIES = ("corridors", "ground_truth", "manifests", "priors", "holdout")
 
 
 def sha256_bytes(data: bytes) -> str:

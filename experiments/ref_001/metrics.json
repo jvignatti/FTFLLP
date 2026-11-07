@@ -1,0 +1,29 @@
+{
+  "ref_id": "ref_001",
+  "state": "chain_001 S8 final config (reference for AI refinement)",
+  "decide": {
+    "split": "DECIDE",
+    "poles_scored": 55,
+    "lights": 17,
+    "tp": 15,
+    "fp": 14,
+    "fn": 2,
+    "precision": 0.5172,
+    "recall": 0.8824,
+    "f1": 0.6522,
+    "precision_ci95": [
+      0.344,
+      0.686
+    ],
+    "recall_ci95": [
+      0.657,
+      0.967
+    ],
+    "fp_by_label": {
+      "no_light": 12,
+      "not_pole": 2
+    },
+    "unmatched_exam_poles": 0
+  },
+  "exam": "not scored (scored once at the end, OD-016)"
+}
