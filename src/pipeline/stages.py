@@ -74,7 +74,8 @@ def with_base_pixels(det: pd.DataFrame, det_key: str, cfgs: dict, manifest: pd.D
     raise ValueError(f"unknown base_pixel {mode}")
 
 
-def run_stages(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str, panos: pd.DataFrame):
+def run_stages(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str, panos: pd.DataFrame,
+               corridor: str = "montpelier_main"):
     det, dkey = get_detections(cfgs, manifest, manifest_hash)
     det = with_base_pixels(det, dkey, cfgs, manifest)
     if det.empty:
@@ -87,7 +88,10 @@ def run_stages(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str, panos: pd
     gp = cfgs["geolocation"].get("gmp_prior") or {}
     if gp.get("enabled"):
         from src.priors import gmp, verify
-        assets = verify.snap(assets, gmp.load_poles(cfgs["sampling"]["crs"]["metric"]), gp)
+        assets = verify.snap(assets, gmp.load_poles(cfgs["sampling"]["crs"]["metric"], corridor), gp)
+    z = cfgs["sampling"].get("zoom") or {}
+    if z.get("threshold") is not None and len(assets):
+        assets = apply_zoom(assets, cfgs, corridor)
     info = {
         "detection_cache_key": dkey, "pole_detections": len(det),
         "obs_by_method": obs.method.value_counts().to_dict() if len(obs) else {},
@@ -95,3 +99,25 @@ def run_stages(cfgs: dict, manifest: pd.DataFrame, manifest_hash: str, panos: pd
         "assets": len(assets), "assets_lit": int(assets.has_luminaire.sum()) if len(assets) else 0,
     }
     return obs, assets, info
+
+
+def apply_zoom(assets: pd.DataFrame, cfgs: dict, corridor: str) -> pd.DataFrame:
+    """Poles with a zoom image within match_radius_m of its aim point are called lit iff zoom score >= threshold."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    from src.detection.zoom_score import score_zoom
+    from src.sampling.zoom import load_zoom_manifest
+    z = cfgs["sampling"]["zoom"]
+    zman, zh = load_zoom_manifest(corridor)
+    a = assets.copy()
+    a["zoom_image_id"], a["zoom_score"] = -1, np.nan
+    if zman is None:
+        return a
+    sc = score_zoom(zman, zh, cfgs["detection"]).set_index("zoom_image_id")
+    zm = zman.join(sc, on="image_id")
+    d, i = cKDTree(zm[["target_x", "target_y"]].to_numpy()).query(a[["x", "y"]].to_numpy())
+    hit = d <= z["match_radius_m"]
+    a.loc[hit, "zoom_image_id"] = zm.image_id.to_numpy()[i[hit]]
+    a.loc[hit, "zoom_score"] = zm.zoom_score.to_numpy()[i[hit]]
+    a.loc[hit, "has_luminaire"] = a.loc[hit, "zoom_score"] >= z["threshold"]
+    return a

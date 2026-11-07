@@ -6,10 +6,13 @@
   },
   "ground_truth": {},
   "manifests": {
-    "montpelier_main": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9"
+    "montpelier_main": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
+    "montpelier_barre": "77a41c9660c4fa2edab633a528ea514fdfffc73f87741fdfed45d8bf9805fbfa"
   },
   "priors": {
     "gmp_poles": "f212ad70e40ff3d594b6315b08e2df0269e76c37b6f2edef659d9ffe12a33d51",
-    "gmp_lines": "872632823d460c2245796edacec59210fe9350c258b92ab374b5c80d2fb17a1f"
+    "gmp_lines": "872632823d460c2245796edacec59210fe9350c258b92ab374b5c80d2fb17a1f",
+    "gmp_poles_montpelier_barre": "a6a4f747efc85be62c6c1b82da1194c333b9d84d478d3b007ed6382c1a41e98e",
+    "gmp_lines_montpelier_barre": "570df79ddbe6cbeab2ef42558fdce0b216708bcca696789b2f95a50bf3b01a6f"
   }
 }

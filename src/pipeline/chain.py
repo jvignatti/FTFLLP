@@ -36,9 +36,11 @@ def _iou(a, b):
     return inter / u if u > 0 else 0.0
 
 
-def labelled_sightings() -> pd.DataFrame:
-    """One row per sighting of a reviewed pole: image_id, box, label, source asset."""
-    dec = latest_decisions(LABEL_RUN)
+def labelled_sightings(frozen: list | None = None) -> pd.DataFrame:
+    """One row per sighting of a reviewed pole: image_id, box, label, source asset.
+    `frozen`: [(asset_key, decision), ...] from a chain's label snapshot (used instead of live decisions)."""
+    dec = ({(LABEL_RUN, int(k)): {"decision": v} for k, v in frozen} if frozen is not None
+           else latest_decisions(LABEL_RUN))
     a = pd.read_parquet(DATA_PROCESSED / LABEL_RUN / "assets.parquet").set_index("asset_key")
     o = pd.read_parquet(DATA_PROCESSED / LABEL_RUN / "observations.parquet").set_index("obs_id")
     rows = []
@@ -129,13 +131,17 @@ def run() -> dict:
     manifest, man_hash = load_manifest()
     panos = pd.read_parquet(PANOS)
     G = gmp.load_poles(cfg["sampling"]["crs"]["metric"])
-    L = labelled_sightings()
-    # Freeze the labels used (JC may keep reviewing during the run): asset keys + labels only, no coordinates.
+    # Freeze the labels (JC may keep reviewing): asset keys + labels only, no coordinates. A resumed chain
+    # always reuses its own snapshot, so later reviews never change an in-progress chain.
     from src.utils.hashing import sha256_bytes
-    snap = sorted((int(k), d["decision"]) for (_, k), d in latest_decisions(LABEL_RUN).items())
-    snap_b = json.dumps(snap).encode()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "labels_snapshot.json").write_bytes(snap_b)
+    snap_f = out_dir / "labels_snapshot.json"
+    if snap_f.exists():
+        snap_b = snap_f.read_bytes()
+    else:
+        snap_b = json.dumps(sorted((int(k), d["decision"]) for (_, k), d in latest_decisions(LABEL_RUN).items())).encode()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        snap_f.write_bytes(snap_b)
+    L = labelled_sightings([tuple(x) for x in json.loads(snap_b)])
     calls0, t0 = billable_requests_total(), time.time()
     log = {"chain": cid, "git_sha": git_sha(), "manifest": man_hash, "labels": {
         "run": LABEL_RUN, "sightings": len(L), "by_label": L.drop_duplicates("src").label.value_counts().to_dict(),
@@ -151,8 +157,7 @@ def run() -> dict:
     if ck.exists():
         old_log = json.loads(ck.read_text(encoding="utf-8"))
         if old_log["labels"].get("snapshot_sha256") != log["labels"]["snapshot_sha256"]:
-            raise RuntimeError("labels changed since the interrupted run; resuming would mix label sets. "
-                               "Start a new chain id instead.")
+            raise RuntimeError("label snapshot differs from the checkpoint; refusing to mix label sets")
         log["steps"] = old_log["steps"]
         log["resumed"] = log.get("resumed", 0) + 1
         done = {s["step"]: s for s in log["steps"]}
@@ -175,10 +180,11 @@ def run() -> dict:
             for v in st["sweep"]:
                 m, o, a = measure(set_dotted(cfg, st["key"], v), manifest, man_hash, panos, G, L)
                 trials.append((v, m))
-                if best is None or (m["light"]["f1"], -v) > (best[1]["light"]["f1"], -best[0]):
-                    best = (v, m, o, a)
+                tie = v if st.get("select") == "max_proxy_f1" and "zoom" in st["key"] else -v   # zoom: tie -> higher
+                if best is None or (m["light"]["f1"], tie) > (best[1]["light"]["f1"], best[4]):
+                    best = (v, m, o, a, tie)
                 del o, a
-            value, cur, o, a = best
+            value, cur, o, a, _ = best
             sweep = [{"value": v, "f1": m["light"]["f1"], "precision": m["light"]["precision"],
                       "recall": m["light"]["recall"]} for v, m in trials]
         else:

@@ -22,7 +22,16 @@ POLES_URL = ("https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services
 LINES_URL = ("https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/"
              "Utility_GMP_Distribution_line/FeatureServer/0/query")
 PRIORS = DATA_RAW / "priors"
-FILES = {"gmp_poles": PRIORS / "gmp_poles.geojson", "gmp_lines": PRIORS / "gmp_lines.geojson"}
+FILES = {"gmp_poles": PRIORS / "gmp_poles.geojson", "gmp_lines": PRIORS / "gmp_lines.geojson"}   # montpelier_main
+MAIN = "montpelier_main"
+
+
+def _name(kind: str, corridor: str) -> str:
+    return kind if corridor == MAIN else f"{kind}_{corridor}"
+
+
+def _file(kind: str, corridor: str):
+    return FILES[kind] if corridor == MAIN else PRIORS / f"{kind}_{corridor}.geojson"
 POLE_FIELDS = "OBJECTID,POLETAG,LOCATIONID,OWNER,POLEHEIGHT,CLASS,POLEMAT,POLEUSE,INSTALLDAT,DATEMOD"
 
 
@@ -47,30 +56,33 @@ def _query(url: str, polygon_sp, out_fields: str) -> list[dict]:
     return feats
 
 
-def fetch(line_sp, buffer_m: float) -> dict[str, int]:
+def fetch(line_sp, buffer_m: float, corridor: str = MAIN) -> dict[str, int]:
     """Download GMP poles + lines within buffer_m of the corridor; write, hash, register."""
     poly = line_sp.buffer(buffer_m).simplify(1.0)
     PRIORS.mkdir(parents=True, exist_ok=True)
     out = {}
-    for name, url, fields in (("gmp_poles", POLES_URL, POLE_FIELDS), ("gmp_lines", LINES_URL, "*")):
+    for kind, url, fields in (("gmp_poles", POLES_URL, POLE_FIELDS), ("gmp_lines", LINES_URL, "*")):
         feats = _query(url, poly, fields)
-        FILES[name].write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
-        register("priors", name, sha256_file(FILES[name]))
-        out[name] = len(feats)
+        f = _file(kind, corridor)
+        f.write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
+        register("priors", _name(kind, corridor), sha256_file(f))
+        out[kind] = len(feats)
     return out
 
 
-def load_poles(metric_crs: str) -> gpd.GeoDataFrame:
-    verify("priors", "gmp_poles", FILES["gmp_poles"])
-    g = gpd.read_file(FILES["gmp_poles"]).to_crs(metric_crs)
+def load_poles(metric_crs: str, corridor: str = MAIN) -> gpd.GeoDataFrame:
+    f = _file("gmp_poles", corridor)
+    verify("priors", _name("gmp_poles", corridor), f)
+    g = gpd.read_file(f).to_crs(metric_crs)
     g["gmp_id"] = g.OBJECTID.astype(int)
     g["x"], g["y"] = g.geometry.x, g.geometry.y
     return g
 
 
-def load_lines(metric_crs: str) -> gpd.GeoDataFrame:
-    verify("priors", "gmp_lines", FILES["gmp_lines"])
-    return gpd.read_file(FILES["gmp_lines"]).to_crs(metric_crs)
+def load_lines(metric_crs: str, corridor: str = MAIN) -> gpd.GeoDataFrame:
+    f = _file("gmp_lines", corridor)
+    verify("priors", _name("gmp_lines", corridor), f)
+    return gpd.read_file(f).to_crs(metric_crs)
 
 
 __all__ = ["fetch", "load_poles", "load_lines", "FILES", "shape"]

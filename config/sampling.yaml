@@ -41,7 +41,8 @@ http:
   requests_per_second: 20
 
 zoom:   # Pole-top zoom images (JC approved 2026-11-06). Pre-registered before any zoom image exists.
-  enabled: false            # pipeline switch (one change: Stage 2 scores the zoom image instead of the 90° crop)
+  threshold: null           # pipeline switch, ONE key: null = off; a number = poles with a zoom image are called lit
+                            # iff their zoom light score >= threshold (others keep the 90° call)
   fov_deg: 30               # ~3x the pixel density of the 90° views
   size_px: [640, 640]
   target_height_m: 8.5      # aim at typical luminaire mounting height
@@ -50,4 +51,6 @@ zoom:   # Pole-top zoom images (JC approved 2026-11-06). Pre-registered before a
   fallback_range_m: [5, 30] # if no pano in the window
   per_pole: 1               # one zoom image per predicted pole
   position: "gmp_if_verified_else_asset"   # aim at the GMP pole when the verifier snapped it (OD-010)
-  threshold_sweep: [0.10, 0.15, 0.20, 0.25, 0.30]   # light threshold on zoom scores, chosen by proxy F1 (tie -> higher)
+  threshold_sweep: [0.10, 0.15, 0.20, 0.25, 0.30]   # values tried for `threshold`, chosen by proxy F1 (tie -> higher)
+  match_radius_m: 3         # a zoom image belongs to the predicted pole within 3 m of the point it was aimed at
+  image_id_offset: {montpelier_main: 2000000, montpelier_barre: 3000000}

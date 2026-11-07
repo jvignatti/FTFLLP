@@ -68,3 +68,12 @@ steps:
     kind: light_step
     key: geolocation.dedup.has_luminaire_rule
     value: consensus_2
+  S9_zoom:
+    approved: "JC 2026-11-06 (zoomed pole-top images; up to 800 requests incl. Barre St)"
+    kind: light_step
+    key: sampling.zoom.threshold
+    sweep: [0.10, 0.15, 0.20, 0.25, 0.30]   # pre-registered 2026-11-06 before any zoom image existed
+    select: max_proxy_f1                     # tie -> HIGHER threshold (see chain.py)
+    note: >
+      JC's labels were made on the 640px/90° views, so some 'no_light' may be lights JC could not see.
+      The proxy therefore under-rates zoom; JC re-reviews zoom images in the review tool before any decision is final.
