@@ -39,3 +39,12 @@ Recorded at JC's request, so these choices are visible parameters, not hidden on
 JC asked to "revisit, re-create iterations, use my last approvals, and run overnight", after reviewing all 111 C5 predicted-lit poles (light call only; positions not checked; passed-over = can't tell). Official iterations still need GT, so `config/overnight_chain.yaml` defines a **provisional chain**: S1 distractors, S2 crop width from height, S3 crop extended above the box (sweep 0.25/0.5/0.75/1.0; JC's image 939), S4 pole shape, S5 range 15 m, S6 camera height 2.0 m, S7 GMP verifier, S8 multi-view consensus ("use cautiously"). Each step is the previous accepted state + one change.
 
 Decisions use proxy rules fixed before the run: light = JC audit labels, frozen at start (hash in chain.json); poles/position = GMP agreement. The reviewed poles form an AUDIT set (OD-014 b, AGENT-ASSUMED pending JC). No API calls. AGENT-DECIDED, pending JC review.
+
+## ref_002 — 2026-11-06 — ACCEPT
+
+- **Change (Codex):** Enabled cached zoom-image light classification. Tests: 48 passed, 1 skipped, 8 setup errors caused by temporary-directory permissions; full-suite pass remains unverified.
+- **Variable:** sampling.zoom.threshold (null → 0.15)
+- **DECIDE:** precision 0.5357 [0.358, 0.705], recall 0.8824 [0.657, 0.967], F1 0.6667
+- **Rule:** DECIDE F1 0.6522 -> 0.6667 (+0.0145, need >= 0.01); recall drop +0.0000 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
+- **State:** current ref_002, iterations used 1, consecutive misses 0, stop None
+- AGENT-DECIDED, pending JC review.

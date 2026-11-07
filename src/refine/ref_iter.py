@@ -239,6 +239,25 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
         f"\n\n**State after:** current = {st['current']['ref']}; iterations used {st['iterations_used']}; "
         f"consecutive misses {st['consecutive_misses']}; stop = {st['stop']}\n\nAGENT-DECIDED (mechanical rule), pending JC review.\n",
         encoding="utf-8")
+    record_registry(ref, verdict, metrics, change, reasons, st)
     commit(f"{ref} [decision] {verdict}: {reasons[0][:140]}")
     git("worktree", "remove", "--force", str(wt), check=False)
     return {"ref": ref, "verdict": verdict, "reasons": reasons, "metrics": metrics, "state": st}
+
+
+def record_registry(ref: str, verdict: str, metrics: dict | None, change: dict, reasons: list[str], st: dict):
+    """Registry row + iteration_log entry (CLAUDE.md Experiment Logging; audit note ref_002 (e))."""
+    from src.tracking import experiment as ex
+    d = (metrics or {}).get("decide") or {}
+    ex.append_registry({
+        "iter_id": ref, "date": ex.today(), "level": 1, "model": "OWLv2 base + Codex-tuned config/code",
+        "change_description": change.get("single_change", "")[:200], "hypothesis": change.get("hypothesis", "")[:200],
+        "split_evaluated": "DECIDE (JC holdout)", "luminaire_recall": d.get("recall"), "precision": d.get("precision"),
+        "f1": d.get("f1"), "accepted": verdict == "ACCEPT", "kill_switch_verdict": verdict,
+        "images_used": 1092, "notes": "AGENT-DECIDED (06_refinement_protocol.md), pending JC review"})
+    ex.append_log(f"## {ref} — {ex.today()} — {verdict}\n\n- **Change (Codex):** {change.get('single_change','')}\n"
+                  f"- **Variable:** {change.get('variable','')} ({change.get('before','')} → {change.get('after','')})\n"
+                  f"- **DECIDE:** precision {d.get('precision')} {d.get('precision_ci95')}, recall {d.get('recall')} "
+                  f"{d.get('recall_ci95')}, F1 {d.get('f1')}\n- **Rule:** " + "; ".join(reasons) +
+                  f"\n- **State:** current {st['current']['ref']}, iterations used {st['iterations_used']}, "
+                  f"consecutive misses {st['consecutive_misses']}, stop {st['stop']}\n- AGENT-DECIDED, pending JC review.\n")
