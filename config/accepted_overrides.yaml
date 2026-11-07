@@ -1,3 +1,26 @@
-# Accepted iteration changes, applied in order on top of the base config/*.yaml.
-# Written only by src/pipeline/iterate.py after an ACCEPT decision. Rejected changes never appear here.
-overrides: []
+# Accepted changes, applied in order on top of the base config/*.yaml.
+# ref_001 = chain_001 accepted steps (provisional chain, JC-approved changes; reference for AI refinement).
+# Refinement iterations ref_002+ append here only after an ACCEPT decision (06_refinement_protocol.md).
+overrides:
+- iter_id: ref_001 (chain_001 S1_distractors)
+  key: detection.level_1.stage_2_luminaire.distractor_queries
+  value:
+  - utility pole crossarm
+  - electrical transformer
+  - power line insulator
+  - top of a wooden utility pole
+- iter_id: ref_001 (chain_001 S2_crop_height)
+  key: detection.level_1.stage_2_luminaire.crop.width_rule
+  value: 0.6x_bbox_height
+- iter_id: ref_001 (chain_001 S3_crop_above)
+  key: detection.level_1.stage_2_luminaire.crop.extend_above_frac
+  value: 0.75
+- iter_id: ref_001 (chain_001 S6_height_2m)
+  key: geolocation.camera.height_m
+  value: 2.0
+- iter_id: ref_001 (chain_001 S7_gmp_verifier)
+  key: geolocation.gmp_prior.enabled
+  value: true
+- iter_id: ref_001 (chain_001 S8_consensus)
+  key: geolocation.dedup.has_luminaire_rule
+  value: consensus_2

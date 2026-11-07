@@ -119,58 +119,21 @@ def load(split: str | None = None) -> pd.DataFrame:
 
 
 def _match(P: pd.DataFrame, assets: pd.DataFrame, obs: pd.DataFrame) -> list[int | None]:
-    """For each exam pole, the predicted asset sharing one of its sightings (IoU >= 0.7), else within 3 m."""
-    ob = obs.set_index("obs_id")
-    by_img: dict[int, list] = {}
-    for a in assets.itertuples():
-        for m in a.member_obs:
-            if m in ob.index:
-                r = ob.loc[m]
-                by_img.setdefault(int(r.image_id), []).append((int(a.asset_key), (r.x0, r.y0, r.x1, r.y1)))
-    xy = assets[["x", "y"]].to_numpy()
-    out = []
-    for p in P.itertuples():
-        hit = None
-        for iid, box in p.sightings:
-            for k, b in by_img.get(int(iid), []):
-                if _iou(box, b) >= 0.7:
-                    hit = k; break
-            if hit is not None:
-                break
-        if hit is None and len(xy):
-            d = np.hypot(xy[:, 0] - p.x, xy[:, 1] - p.y)
-            if d.min() <= 3.0:
-                hit = int(assets.asset_key.iloc[int(d.argmin())])
-        out.append(hit)
-    return out
+    from src.utils.polematch import match          # one matching rule for exam and dev scoring
+    return match(P, assets, obs)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
-    if n == 0:
-        return None
-    p = k / n
-    c = (p + z * z / (2 * n)) / (1 + z * z / n)
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return [round(c - h, 3), round(c + h, 3)]
+    from src.utils.polematch import wilson as w
+    return w(k, n, z)
 
 
 def score(split: str, assets: pd.DataFrame, obs: pd.DataFrame) -> dict:
-    P = load(split)
-    P = P[P.label != "unsure"].reset_index(drop=True)
-    hit = _match(P, assets, obs)
-    lit = dict(zip(assets.asset_key.astype(int), assets.has_luminaire.astype(bool)))
-    called = [h is not None and lit.get(h, False) for h in hit]
-    is_light = (P.label == "light").to_numpy()
-    tp = int(np.sum(is_light & called)); fp = int(np.sum(~is_light & called)); fn = int(np.sum(is_light & ~np.array(called)))
-    prec = tp / (tp + fp) if tp + fp else None
-    rec = tp / (tp + fn) if tp + fn else None
-    f1 = 2 * prec * rec / (prec + rec) if prec and rec else 0.0
-    return {"split": split, "poles_scored": int(len(P)), "lights": int(is_light.sum()),
-            "tp": tp, "fp": fp, "fn": fn, "precision": None if prec is None else round(prec, 4),
-            "recall": None if rec is None else round(rec, 4), "f1": round(f1, 4),
-            "precision_ci95": wilson(tp, tp + fp), "recall_ci95": wilson(tp, tp + fn),
-            "fp_by_label": {k: int(np.sum((P.label == k).to_numpy() & called)) for k in ("no_light", "not_pole")},
-            "unmatched_exam_poles": int(sum(h is None for h in hit))}
+    from src.utils.polematch import light_metrics
+    m = light_metrics(load(split), assets, obs)
+    m.pop("_hit"); m.pop("_called")
+    m["unmatched_exam_poles"] = m.pop("unmatched")
+    return {"split": split, **m}
 
 
 def exclusion_mask(assets: pd.DataFrame, obs: pd.DataFrame) -> np.ndarray:
