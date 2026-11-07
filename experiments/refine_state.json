@@ -43,11 +43,16 @@
       "ref": "ref_004",
       "change": "Lowered the cached zoom-image light-confidence threshold. Tests: 48 passed, 1 skipped, 8 temporary-directory permission setup errors; workspace-local retry also blocked. Full-suite pass remains unveri",
       "decision": "MISS"
+    },
+    {
+      "ref": "ref_005",
+      "change": "NONE",
+      "decision": "REJECTED_PROTOCOL"
     }
   ],
-  "iterations_used": 3,
-  "consecutive_misses": 2,
-  "stop": null,
+  "iterations_used": 4,
+  "consecutive_misses": 3,
+  "stop": "3_CONSECUTIVE_MISSES",
   "devset": {
     "source": "label_002",
     "sha256": "a7110ff57bae01234deda80af1c2db204632558c9b7c7cc928b1586ef8741518",

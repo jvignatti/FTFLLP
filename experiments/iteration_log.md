@@ -70,3 +70,12 @@ In ref_003 Codex submitted a change that its own DEV evaluation showed was worse
 - **Rule:** DECIDE F1 0.6667 -> 0.6383 (-0.0284, need >= 0.01); recall drop +0.0000 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
 - **State:** current ref_002, iterations used 3, consecutive misses 2, stop None
 - AGENT-DECIDED, pending JC review.
+
+## ref_005 — 2026-11-06 — REJECTED_PROTOCOL
+
+- **Change (Codex):** NONE
+- **Variable:** None retained (Baseline code → Baseline code; all candidates reverted, git diff clean)
+- **DECIDE:** precision None None, recall None None, F1 None
+- **Rule:** guard failed: {"codex_returncode_0": true, "protected_refs_in_codex_log": [], "files_changed": [], "forbidden_files": [], "non_empty_change": false, "tests_pass": true, "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)", "one_change_declared": true, "one_change_reviewed_by_orchestrator": "PASS", "auto_pass": false, "orchestrator_note": "Codex reply NONE (rule 7): tried zoom/multi-view fusion, spatial filtering of the zoom light box, and a pole-score floor on DEV; none improved DEV F1; all reverte
+- **State:** current ref_002, iterations used 4, consecutive misses 3, stop 3_CONSECUTIVE_MISSES
+- AGENT-DECIDED, pending JC review.
