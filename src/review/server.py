@@ -36,7 +36,10 @@ def _runs() -> dict[str, Path]:
               + sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*"))
               + sorted(DATA_PROCESSED.glob("benchmark/*/*"))):
         if (d / "assets.parquet").exists():
-            out[f"{d.parent.name}/{d.name}"] = d
+            key = f"{d.parent.name}/{d.name}"
+            if d.parent.parent.name == "benchmark":          # benchmark/B1/label_set
+                key = f"benchmark/{key}"
+            out[key] = d
     return out
 
 
@@ -165,7 +168,8 @@ class Store:
         if row.empty:
             raise KeyError(key)
         out = []
-        zid = int(row.iloc[0].get("zoom_image_id", -1)) if "zoom_image_id" in row else -1
+        zraw = row.iloc[0].get("zoom_image_id", -1) if "zoom_image_id" in row else -1
+        zid = -1 if pd.isna(zraw) else int(zraw)          # GMP-only candidates have no pipeline zoom (NaN)
         if zid <= 0:   # runs without zoom applied: attach the zoom image aimed at this pole, if any
             zid = self._zoom_for(name, float(row.iloc[0].x), float(row.iloc[0].y))
         if zid > 0 and zid in self.paths:
