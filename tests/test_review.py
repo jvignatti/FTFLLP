@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FakeStore:
+    blind = {}
+
     def run(self, name):
         return pd.DataFrame({"asset_key": [7], "has_luminaire": [True]}), None
 
@@ -37,3 +39,12 @@ def test_evaluation_never_reads_audit_labels():
     for p in (ROOT / "src/evaluation").rglob("*.py"):
         t = p.read_text(encoding="utf-8")
         assert "decisions.jsonl" not in t and "src.review" not in t, p
+
+
+def test_blind_record_hides_prediction(tmp_path, monkeypatch):
+    """Prediction-blind labelling (OD-020): the stored record must not carry the pipeline's call."""
+    monkeypatch.setattr(srv, "AUDIT", tmp_path / "d.jsonl")
+    st = FakeStore()
+    st.blind = {"benchmark/B1": True}
+    r = srv.record({"run": "benchmark/B1", "asset_key": 7, "decision": "has_light"}, st)
+    assert r["blind"] is True and r["predicted_has_luminaire"] is None and r["reviewed_has_luminaire"] is True

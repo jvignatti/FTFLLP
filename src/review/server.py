@@ -33,7 +33,8 @@ _lock = threading.Lock()
 def _runs() -> dict[str, Path]:
     out = {}
     for d in (sorted(DATA_PROCESSED.glob("apply_*/*")) + sorted(DATA_PROCESSED.glob("chain_*/*"))
-              + sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*"))):
+              + sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*"))
+              + sorted(DATA_PROCESSED.glob("benchmark/*/*"))):
         if (d / "assets.parquet").exists():
             out[f"{d.parent.name}/{d.name}"] = d
     return out
@@ -45,7 +46,7 @@ class Store:
         # every manifest (all corridors + zoom); image_ids are unique across them by construction
         files = dict.fromkeys([DATA_RAW / "images" / "manifest.parquet",      # dedupe: images/ matches */ too
                                *sorted(DATA_RAW.glob("*/manifest.parquet")),
-                               *sorted((DATA_RAW / "zoom").glob("*_zoom_manifest.parquet"))])
+                               *sorted((DATA_RAW / "zoom").glob("*_zoom*_manifest.parquet"))])
         mans = [pd.read_parquet(p) for p in files if p.exists()]
         m = pd.concat(mans, ignore_index=True)
         assert m.image_id.is_unique, "image_id collision across manifests"
@@ -53,6 +54,9 @@ class Store:
         self.meta = m.set_index("image_id")
         self.zoom_scores = self._zoom_scores()
         self.cache: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
+        self.blind: dict[str, bool] = {}
+        self.corridor: dict[str, str] = {}
+        self.zoff = load_config("sampling")["zoom"]["image_id_offset"]
 
     def _zoom_scores(self) -> pd.DataFrame:
         """Zoom light boxes from every cached zoom score file (image_id -> box, score)."""
@@ -72,17 +76,68 @@ class Store:
             lon, lat = to_geo(a.x.values, a.y.values, self.crs)
             a["lon"], a["lat"] = lon, lat
             self.cache[name] = (a, o)
+            self.blind[name] = (d / "blind.flag").exists()
+            cf = d / "corridor.txt"
+            self.corridor[name] = cf.read_text().strip() if cf.exists() else (
+                "montpelier_barre" if "barre" in name else "montpelier_main")
         return self.cache[name]
 
     def _zoom_for(self, name: str, x: float, y: float) -> int:
-        corridor = "montpelier_barre" if "barre" in name else "montpelier_main"
-        z = self.meta[(self.meta.index >= {"montpelier_main": 2000000, "montpelier_barre": 3000000}[corridor])
-                      & (self.meta.index < {"montpelier_main": 3000000, "montpelier_barre": 4000000}[corridor])]
-        if z.empty or "target_x" not in z:
+        off = self.zoff.get(self.corridor.get(name, ""))
+        if off is None or "target_x" not in self.meta:
             return -1
-        d = np.hypot(z.target_x.to_numpy() - x, z.target_y.to_numpy() - y)
-        k = int(np.argmin(d))
-        return int(z.index[k]) if d[k] <= 3.0 else -1
+        ranges = [(off + 2000000, off + 3000000), (off, off + 1000000)]       # re-aimed first, then map-aimed
+        if not self.blind.get(name):
+            ranges = ranges[::-1]
+        for lo, hi in ranges:
+            z = self.meta[(self.meta.index > lo) & (self.meta.index < hi)]
+            if z.empty:
+                continue
+            d = np.hypot(z.target_x.to_numpy() - x, z.target_y.to_numpy() - y)
+            k = int(np.argmin(d))
+            if d[k] <= 3.0:
+                return int(z.index[k])
+        return -1
+
+    def _gmp_only_views(self, name: str, x: float, y: float, n: int = 2) -> list[dict]:
+        """For candidates with no detection (GMP-only): 90-degree images that look at the pole, with the
+        pole's projected position drawn as a line (camera model; no detection box exists)."""
+        import math
+        from src.geolocation.camera import focal_px
+        from src.sampling.manifest import panos_path
+        from src.utils.geo import bearing_deg, wrap180
+        pz = pd.read_parquet(panos_path(self.corridor.get(name)))
+        d = np.hypot(pz.x.to_numpy() - x, pz.y.to_numpy() - y)
+        out = []
+        for k in np.argsort(d)[:8]:
+            if len(out) >= n or d[k] < 3 or d[k] > 30:
+                continue
+            pn = pz.iloc[int(k)]
+            imgs = self.meta[(self.meta.pano_id == pn.pano_id) & (self.meta.fov_deg > 60)]
+            if imgs.empty:
+                continue
+            az = bearing_deg(x - pn.x, y - pn.y)
+            rel = imgs.heading_deg.map(lambda hd: abs(wrap180(az - hd)))
+            iid = int(rel.idxmin())
+            im = imgs.loc[iid]
+            ra = wrap180(az - im.heading_deg)
+            if abs(ra) >= im.fov_deg / 2:
+                continue
+            f = focal_px(int(im.width_px), float(im.fov_deg))
+            th, an, rr = math.radians(float(im.pitch_deg)), math.radians(ra), float(d[k])
+
+            def proj(dz):
+                right, fwd, up = rr * math.sin(an), rr * math.cos(an), dz
+                zc = fwd * math.cos(th) + up * math.sin(th)
+                yc = up * math.cos(th) - fwd * math.sin(th)
+                return [float(im.width_px) / 2 + f * right / zc, float(im.height_px) / 2 - f * yc / zc]
+            out.append({"obs_id": f"gmp_{iid}", "image_id": iid, "pano_id": pn.pano_id,
+                        "heading": round(float(im.heading_deg), 1), "capture_date": im.capture_date,
+                        "pole_box": None, "lum_box": None, "pole_line": [proj(-2.0), proj(7.0)],
+                        "pole_score": None, "luminaire_score": None, "luminaire_query": None,
+                        "pole_query": "GMP pole, no detection: magenta line = expected pole position",
+                        "range_m": round(rr, 1), "method": "gmp_only"})
+        return out
 
     def assets(self, name: str) -> list[dict]:
         a, _ = self.run(name)
@@ -91,9 +146,17 @@ class Store:
         extra = [c for c in ("gmp_status", "gmp_id", "detection_offset_m", "merged_assets") if c in a]
         extra += [c for c in ("zoom_score", "n_lit_sightings") if c in a]
         recs = a[cols + extra].replace({np.nan: None}).to_dict("records")
+        blind = self.blind.get(name, False)
+        src = dict(zip(a.asset_key.astype(int), a["candidate_source"])) if "candidate_source" in a else {}
         for r in recs:
             r["asset_key"] = int(r["asset_key"])
             r["has_luminaire"] = bool(r["has_luminaire"])
+            r["candidate_source"] = src.get(r["asset_key"], "predicted")
+            if blind:      # prediction-blind labelling (OD-020): no call, no scores, no verifier status
+                for k in ("has_luminaire", "luminaire_score", "zoom_score", "n_lit_sightings", "gmp_status",
+                          "detection_offset_m", "pole_score"):
+                    r[k] = None
+                r["blind"] = True
         return recs
 
     def sightings(self, name: str, key: int) -> list[dict]:
@@ -115,6 +178,8 @@ class Store:
                         "luminaire_query": None if z is None else z.zoom_query, "pole_query": "zoom (FOV 30°)",
                         "range_m": round(float(mm.distance_m), 1), "method": "zoom"})
         members = [m for m in row.iloc[0].member_obs if m in o.index]
+        if not members:
+            out += self._gmp_only_views(name, float(row.iloc[0].x), float(row.iloc[0].y))
         s = o.loc[members].sort_values(["luminaire_score", "pole_score"], ascending=False)
         for r in s.itertuples():
             mm = self.meta.loc[int(r.image_id)]
@@ -127,6 +192,12 @@ class Store:
                 "luminaire_query": r.luminaire_query, "pole_query": r.pole_query,
                 "range_m": None if pd.isna(r.range_m) else round(float(r.range_m), 1), "method": r.method,
             })
+        if self.blind.get(name):
+            for c in out:
+                c["lum_box"] = None
+                c["luminaire_score"] = None
+                c["luminaire_query"] = None
+                c["pole_score"] = None
         return out
 
 
@@ -148,9 +219,11 @@ def record(body: dict, store: Store) -> dict:
     if key not in set(a.asset_key.astype(int)):
         raise KeyError(key)
     sl = {str(k): v for k, v in (body.get("sightings") or {}).items() if v in SIGHTING_LABELS}
-    pred = bool(a.loc[a.asset_key == key, "has_luminaire"].iloc[0])
+    blind = store.blind.get(run, False)
+    pred = None if blind else bool(a.loc[a.asset_key == key, "has_luminaire"].iloc[0])
     rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "run": run, "asset_key": key, "decision": dec,
            "predicted_has_luminaire": pred,
+           "blind": blind,
            "reviewed_has_luminaire": {"accept": pred, "no_light": False, "has_light": True,
                                       "not_pole": False, "wrong_location": None, "unsure": None}[dec],
            "location_checked": dec == "wrong_location",   # JC reviews the light call, not the position
