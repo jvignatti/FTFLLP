@@ -226,8 +226,14 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
         cov_drop = (prev["gmp_coverage"] or 0) - (cov or 0)
         ok = f1_gain >= RULE["min_f1_gain"] - 1e-9 and rec_drop <= RULE["max_recall_drop"] + 1e-9 and cov_drop <= RULE["max_gmp_coverage_drop"] + 1e-9
         verdict = "ACCEPT" if ok else "MISS"
-        reasons = [f"DECIDE F1 {prev['decide']['f1']} -> {dec['f1']} ({f1_gain:+.4f}, need >= {RULE['min_f1_gain']})",
-                   f"recall drop {rec_drop:+.4f} (max {RULE['max_recall_drop']})", f"GMP coverage drop {cov_drop:+.4f} (max {RULE['max_gmp_coverage_drop']})"]
+        checks = [(f1_gain >= RULE["min_f1_gain"] - 1e-9,
+                   f"DECIDE F1 {prev['decide']['f1']} -> {dec['f1']} ({f1_gain:+.4f}, need >= {RULE['min_f1_gain']})"),
+                  (rec_drop <= RULE["max_recall_drop"] + 1e-9, f"recall drop {rec_drop:+.4f} (max {RULE['max_recall_drop']})"),
+                  (cov_drop <= RULE["max_gmp_coverage_drop"] + 1e-9,
+                   f"GMP coverage drop {cov_drop:+.4f} (max {RULE['max_gmp_coverage_drop']})")]
+        # headline = first FAILING condition for a MISS (audit note ref_007), else the F1 line
+        reasons = sorted((("FAIL: " if not passed else "pass: ") + txt for passed, txt in checks),
+                         key=lambda r: (not r.startswith("FAIL") if not ok else 0))
     else:
         metrics, verdict, reasons, dev = None, "REJECTED_PROTOCOL", ["guard failed: " + json.dumps({k: v for k, v in guard.items() if k not in ('tests_tail',)})[:600]], None
     change = json.loads((exp / "change.json").read_text(encoding="utf-8"))
