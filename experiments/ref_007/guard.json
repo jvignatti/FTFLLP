@@ -13,6 +13,8 @@
   ],
   "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)",
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
-  "auto_pass": true
+  "one_change_reviewed_by_orchestrator": "PASS",
+  "auto_pass": true,
+  "orchestrator_note": "One idea: zoom fixture scorer OWLv2-base -> OWLv2-large (Apache-2.0, rev 95e2693, offline); Stage 1 unchanged; 2 files. Defect: model id/revision hard-coded in zoom_score.py instead of config (traceability); if accepted, a behaviour-neutral follow-up moves them into config/detection.yaml.",
+  "pass": true
 }
