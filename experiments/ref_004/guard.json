@@ -11,6 +11,8 @@
     "56 passed, 1 skipped in 5.41s"
   ],
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
-  "auto_pass": true
+  "one_change_reviewed_by_orchestrator": "PASS",
+  "auto_pass": true,
+  "orchestrator_note": "One change: sampling.zoom.threshold 0.15 -> 0.10 (one key). Codex DEV gain 0.3636 -> 0.4000 (rule 7 respected). Third consecutive zoom-threshold change; exploration narrow but within protocol.",
+  "pass": true
 }
