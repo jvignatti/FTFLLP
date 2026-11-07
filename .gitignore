@@ -5,6 +5,7 @@ data/raw/*
 data/raw/corridors/*
 !data/raw/corridors/.gitkeep
 data/processed/
+data/processed_local/
 *.jpg
 *.jpeg
 *.png
