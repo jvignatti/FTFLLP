@@ -36,7 +36,7 @@ JC accepted that Codex sees Street View imagery (OD-015). Images are never commi
 Iterations are numbered `ref_002 … ref_020` (iter_001 is the reference). Each one:
 
 1. **Task:** Claude writes the Codex task with the current state, the dev metrics (on AI labels, never DECIDE/EXAM labels) and the rules. It is saved as `experiments/ref_NNN/codex_task.md`.
-2. **Change:** Codex works in a git worktree and makes **one** change (code or config), described in `change.md`. Its full event log is saved (`codex_events.jsonl`, local only).
+2. **Change:** Codex works in a git worktree and makes **one** change (code or config), described in `change.json` (structured record Codex returns). Its full event log is saved (`codex_events.jsonl`, local only).
 3. **Guard:** Claude checks:
    - the diff changes one thing
    - no access to the holdout path, in either the event log or the code
@@ -70,7 +70,7 @@ Every stage is its own commit, pushed right away, so GitHub history alone recons
 | Stage | Commit message prefix | Contains |
 |---|---|---|
 | Task | `ref_NNN [task]` | `codex_task.md` (exact prompt sent to Codex), its SHA256 |
-| Change | `ref_NNN [change]` | Codex's diff in the code (on branch `ref/NNN`), `change.md`, Codex session id, event-log hash |
+| Change | `ref_NNN [change]` | Codex's diff in the code (on branch `ref/NNN`), `change.json`, Codex session id, event-log hash |
 | Guard | `ref_NNN [guard]` | `guard.json`: each check with pass/fail |
 | Run | `ref_NNN [run]` | `metrics.json`, config snapshot, runtime, API calls |
 | Decision | `ref_NNN [decision]` | `decision.md`; ACCEPT merges `ref/NNN` into `main`, MISS leaves it unmerged |
@@ -80,7 +80,7 @@ Labeling batches commit the same way (`label_NNN [task|result|guard]`): prompt, 
 
 ## 7. Audit trail per iteration
 
-`experiments/ref_NNN/`: `codex_task.md`, `change.md`, `diff.patch`, `guard.json`, `metrics.json` (DECIDE only, plus EXAM when scored), `decision.md`, `audit.md`. Local only: Codex event log, AI-label files, images.
+`experiments/ref_NNN/`: `codex_task.md`, `task.json`, `change.json` (Codex's structured change record), `diff.patch`, `guard.json`, `metrics.json` (DECIDE only, plus EXAM when scored), `decision.md`, `audit.md`. Local only: Codex event log, AI-label files, images.
 
 ## 8. Final deliverables
 

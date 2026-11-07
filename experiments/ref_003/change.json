@@ -1,0 +1,19 @@
+{
+  "single_change": "Raised zoom light-confidence threshold. DEV F1 declined. Tests: 48 passed, 1 skipped, 8 temporary-directory permission errors; retry also blocked by permissions.",
+  "variable": "sampling.zoom.threshold",
+  "before": "0.15",
+  "after": "0.20",
+  "hypothesis": "Stronger confidence would remove false positives while retaining true lights. Evaluation removed seven false positives but lost two true positives.",
+  "files_changed": [
+    "config/sampling.yaml"
+  ],
+  "dev_before": "precision=0.2857, recall=0.5000, F1=0.3636; tp=6, fp=15, fn=6",
+  "dev_after": "precision=0.3333, recall=0.3333, F1=0.3333; tp=4, fp=8, fn=8",
+  "codex_thread": "01a1b431-6610-7792-929f-05ad502f2224",
+  "codex_events_sha256": "c14e78b3c3eef77a5016cca0567ea6b278f6038cd72ed42d0aa30812a77e6587",
+  "branch": "ref/003",
+  "branch_commit": "d71b6e807f96504e63b239f7c95292d1d6cc606e",
+  "files_actually_changed": [
+    "config/sampling.yaml"
+  ]
+}
