@@ -1,0 +1,51 @@
+{
+  "protocol": "docs/technical/06_refinement_protocol.md",
+  "current": {
+    "ref": "ref_001",
+    "decide": {
+      "split": "DECIDE",
+      "poles_scored": 55,
+      "lights": 17,
+      "tp": 15,
+      "fp": 14,
+      "fn": 2,
+      "precision": 0.5172,
+      "recall": 0.8824,
+      "f1": 0.6522,
+      "precision_ci95": [
+        0.344,
+        0.686
+      ],
+      "recall_ci95": [
+        0.657,
+        0.967
+      ],
+      "fp_by_label": {
+        "no_light": 12,
+        "not_pole": 2
+      },
+      "unmatched_exam_poles": 0
+    },
+    "gmp_coverage": 0.828
+  },
+  "history": [],
+  "iterations_used": 0,
+  "consecutive_misses": 0,
+  "stop": null,
+  "devset": {
+    "source": "label_002",
+    "sha256": "a7110ff57bae01234deda80af1c2db204632558c9b7c7cc928b1586ef8741518",
+    "poles": 153,
+    "by_label": {
+      "not_pole": 109,
+      "no_light": 32,
+      "light": 12
+    }
+  },
+  "ai_labeler_agreement_DECIDE": 0.9038,
+  "caps": {
+    "phase_iterations": 20,
+    "consecutive_misses": 3,
+    "extra_gsv_requests": 2000
+  }
+}
