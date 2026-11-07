@@ -12,7 +12,9 @@
   ],
   "tests_run_by": "orchestrator",
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
+  "one_change_reviewed_by_orchestrator": "PASS",
   "note": "directed iteration: no Codex call",
-  "auto_pass": true
+  "auto_pass": true,
+  "orchestrator_note": "Directed single change (OD-019): sampling.zoom.aim map_position -> sighting_azimuth; one key; zoom threshold, FOV and all else unchanged. Images downloaded in 3138ed4.",
+  "pass": true
 }
