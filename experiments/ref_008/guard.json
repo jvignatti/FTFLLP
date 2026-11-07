@@ -10,6 +10,8 @@
   ],
   "tests_run_by": "orchestrator, outside Codex's sandbox (authoritative; Codex's in-sandbox count can differ because the unelevated sandbox blocks pytest temp dirs)",
   "one_change_declared": true,
-  "one_change_reviewed_by_orchestrator": "PENDING",
-  "auto_pass": false
+  "one_change_reviewed_by_orchestrator": "PASS",
+  "auto_pass": false,
+  "orchestrator_note": "Codex reply NONE (rule 7): four fusion/verification candidates on DEV scored F1 0.3429, 0.2222, 0.3529, 0.2609 vs baseline 0.3636; all reverted; empty diff. Counts as a miss by rule 7.",
+  "pass": false
 }
