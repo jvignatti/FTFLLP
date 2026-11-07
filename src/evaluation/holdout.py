@@ -180,3 +180,56 @@ def exclusion_mask(assets: pd.DataFrame, obs: pd.DataFrame) -> np.ndarray:
     xy = P[["x", "y"]].to_numpy()
     near = np.array([np.hypot(xy[:, 0] - a.x, xy[:, 1] - a.y).min() <= 3.0 for a in assets.itertuples()]) if len(assets) else np.array([], bool)
     return assets.asset_key.astype(int).isin(keys).to_numpy() | near
+
+
+def membership(assets: pd.DataFrame, obs: pd.DataFrame) -> list[str | None]:
+    """Per predicted pole: 'DECIDE' / 'EXAM' if it touches an exam pole of that split, else None.
+    Membership only (no labels): lets the refinement loop keep EXAM out of Codex and training."""
+    P = load()
+    hit = _match(P, assets, obs)
+    side = {}
+    for h, s in zip(hit, P.split):
+        if h is not None:
+            side[h] = "EXAM" if side.get(h) == "EXAM" or s == "EXAM" else s
+    xy = P[["x", "y"]].to_numpy()
+    out = []
+    for a in assets.itertuples():
+        s = side.get(int(a.asset_key))
+        if s is None and len(xy):
+            d = np.hypot(xy[:, 0] - a.x, xy[:, 1] - a.y)
+            if d.min() <= 3.0:
+                s = P.split.iloc[int(d.argmin())]
+        out.append(s)
+    return out
+
+
+def agreement(split: str, ai_labels: dict[int, str], assets: pd.DataFrame, obs: pd.DataFrame) -> dict:
+    """How often an AI labeler agrees with JC on one split (counts only; no per-pole labels returned).
+    ai_labels: asset_key -> light / no_light / not_pole / unsure."""
+    P = load(split)
+    P = P[P.label != "unsure"].reset_index(drop=True)
+    hit = _match(P, assets, obs)
+    pairs = [(h_lab, ai_labels.get(k)) for h_lab, k in zip(P.label, hit) if k is not None and ai_labels.get(k)]
+    decided = [(h, a) for h, a in pairs if a != "unsure"]
+    lit_h = [h == "light" for h, _ in decided]
+    lit_a = [a == "light" for _, a in decided]
+    agree_bin = sum(x == y for x, y in zip(lit_h, lit_a))
+    tp = sum(x and y for x, y in zip(lit_h, lit_a)); fp = sum(y and not x for x, y in zip(lit_h, lit_a))
+    fn = sum(x and not y for x, y in zip(lit_h, lit_a))
+    return {"split": split, "compared": len(pairs), "ai_unsure": len(pairs) - len(decided),
+            "light_vs_not_accuracy": round(agree_bin / len(decided), 4) if decided else None,
+            "accuracy_ci95": wilson(agree_bin, len(decided)) if decided else None,
+            "three_way_accuracy": round(sum(h == a for h, a in decided) / len(decided), 4) if decided else None,
+            "ai_light_precision": round(tp / (tp + fp), 4) if tp + fp else None,
+            "ai_light_recall": round(tp / (tp + fn), 4) if tp + fn else None}
+
+
+def protected_pattern() -> str:
+    """Regex of protected locations (exam, GT, raw review labels). Owned here so no other module names them;
+    the Codex guard scans event logs with it."""
+    import re
+    from src.evaluation.ground_truth import GT_ENV     # GT variable name stays owned by ground_truth.py
+    parts = [p for p in str(holdout_dir()).replace("\\", "/").split("/") if p]
+    dir_rx = r"[/\\]+".join(re.escape(p) for p in parts)
+    return "|".join([re.escape(HOLDOUT_ENV), re.escape(GT_ENV), re.escape(DEFAULT_DIR.name), re.escape(EXAM_FILE),
+                     r"decisions\.jsonl", r"labels_snapshot", dir_rx])

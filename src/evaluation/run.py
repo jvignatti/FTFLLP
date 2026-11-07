@@ -52,3 +52,21 @@ def holdout_score(split: str, assets, obs) -> dict:
 def holdout_exclusion_mask(assets, obs):
     from src.evaluation import holdout
     return holdout.exclusion_mask(assets, obs)
+
+
+def holdout_membership(assets, obs) -> list:
+    from src.evaluation import holdout
+    return holdout.membership(assets, obs)
+
+
+def protected_pattern() -> str:
+    from src.evaluation import holdout
+    return holdout.protected_pattern()
+
+
+def holdout_agreement(split: str, ai_labels: dict, assets, obs) -> dict:
+    """AI-labeler agreement with JC; DECIDE only (EXAM poles never reach the labeler)."""
+    from src.evaluation import holdout
+    if split != "DECIDE":
+        raise ValueError("agreement is measured on DECIDE only")
+    return holdout.agreement(split, ai_labels, assets, obs)
