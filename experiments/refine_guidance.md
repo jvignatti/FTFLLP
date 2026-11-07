@@ -1,6 +1,6 @@
 - The zoom light threshold (`sampling.zoom.threshold`) has been decided three times: 0.15 (ACCEPT, ref_002), 0.20 (MISS, ref_003) and 0.10 (MISS, ref_004). Do not change it again unless your change is something else that makes a new threshold necessary.
 - ref_005: zoom/multi-view fusion, a spatial filter on the zoom light box, and a pole-score floor were tried on DEV and did not improve it.
-- Phase 2 (OD-019): zoom images re-aimed from each pole's pixel azimuth in its own sighting are available (`sampling.zoom.aim: sighting_azimuth`). Whether that switch is kept is decided in ref_006 before your next turn; build on the current config.
+- Phase 2 (OD-019): re-aimed zoom images (`sampling.zoom.aim: sighting_azimuth`) were decided in ref_006: MISS (they raised YOUR DEV F1 but were rejected on the hidden set). The accepted config still uses `aim: map_position`. Do not resubmit the aim switch by itself.
 - Levers from your own advisory proposals (experiments/advise_001), one per iteration:
   - P06: OWLv2-large (google/owlv2-large-patch14-ensemble, Apache-2.0) for the fixture stage only (Stage 2 / zoom scoring); pin the revision
   - P09: recompute the light call after GMP merging from the merged members' sightings, instead of OR-ing the pre-merge calls
