@@ -1,0 +1,15 @@
+{
+  "calls": 2,
+  "all_returncode_0": true,
+  "protected_refs": [],
+  "exam_poles_in_targets": 0,
+  "thread_ids": [
+    "01a1b421-7276-73a0-bfbd-7879c3f76866",
+    "01a1b421-a451-7f73-b4cf-d0577f8e38a2"
+  ],
+  "events_sha256": [
+    "4a7e664167a4e0f4dbf7a2e4fa5b1846a51ea8a4fe128f975d9ef7b223d887e0",
+    "2e9a92a3faccdca2d691136c1023abdd7f5f03b3452c19d393df81c1e750ae20"
+  ],
+  "pass": true
+}
