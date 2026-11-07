@@ -1,0 +1,33 @@
+{
+  "ref": "ref_004",
+  "prompt_sha256": "f7f4e049dc4a3b815f87828bb494686bcc39bb500031c44085139699794bc1ef",
+  "base_commit": "46b5eaf265ac6e8542060326f99946b3512a5258",
+  "dev_before": {
+    "poles_scored": 153,
+    "lights": 12,
+    "tp": 6,
+    "fp": 15,
+    "fn": 6,
+    "precision": 0.2857,
+    "recall": 0.5,
+    "f1": 0.3636,
+    "precision_ci95": [
+      0.138,
+      0.5
+    ],
+    "recall_ci95": [
+      0.254,
+      0.746
+    ],
+    "fp_by_label": {
+      "no_light": 5,
+      "not_pole": 10
+    },
+    "unmatched": 0
+  },
+  "rule": {
+    "min_f1_gain": 0.01,
+    "max_recall_drop": 0.02,
+    "max_gmp_coverage_drop": 0.02
+  }
+}
