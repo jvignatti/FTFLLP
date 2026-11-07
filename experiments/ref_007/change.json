@@ -1,0 +1,21 @@
+{
+  "single_change": "Use pinned OWLv2-large for zoom fixture scoring only. Apache-2.0; loaded offline. Tests: 56 passed, 1 skipped with process-local directory-permission workaround; unmodified pytest remains blocked by 8 temporary-directory setup errors.",
+  "variable": "zoom fixture scorer model",
+  "before": "google/owlv2-base-patch16-ensemble@cfd3195ba4ea9592eec887ded089f4c08eff231d",
+  "after": "google/owlv2-large-patch14-ensemble@95e26936e865f87db1742128404b3c035d47d89d",
+  "hypothesis": "The larger model recognizes more fixtures in cached zoom imagery.",
+  "files_changed": [
+    "src/detection/owlv2.py",
+    "src/detection/zoom_score.py"
+  ],
+  "dev_before": "precision=0.2857, recall=0.5000, F1=0.3636; tp=6, fp=15, fn=6",
+  "dev_after": "precision=0.3200, recall=0.6667, F1=0.4324; tp=8, fp=17, fn=4",
+  "codex_thread": "01a1b6bb-63de-7261-90f7-b62d248e316c",
+  "codex_events_sha256": "028f0e2cf4e634df97c0f21e5cbe33a240289b94328add108e5b5ee337ec1c81",
+  "branch": "ref/007",
+  "branch_commit": "df8a3969584df9b32e1172c13e9ce461cfa36a9f",
+  "files_actually_changed": [
+    "src/detection/owlv2.py",
+    "src/detection/zoom_score.py"
+  ]
+}
