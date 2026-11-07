@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -25,7 +26,10 @@ def run_codex(prompt: str, workdir: Path, record_dir: Path, images: list[Path] |
               timeout_s: int = 1800) -> dict:
     record_dir.mkdir(parents=True, exist_ok=True)
     (record_dir / "prompt.md").write_text(prompt, encoding="utf-8")
-    cmd = ["codex", "exec", "--json", "-s", sandbox, "-C", str(workdir), "--skip-git-repo-check",
+    exe = shutil.which("codex")                      # npm installs a .cmd shim on Windows
+    if not exe:
+        raise RuntimeError("codex CLI not found on PATH")
+    cmd = [exe, "exec", "--json", "-s", sandbox, "-C", str(workdir), "--skip-git-repo-check",
            "-o", str(record_dir / "last_message.txt")]
     if schema is not None:
         (record_dir / "schema.json").write_text(json.dumps(schema, indent=2), encoding="utf-8")
