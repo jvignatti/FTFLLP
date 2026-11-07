@@ -169,3 +169,13 @@
 **Status:** CLOSED 2026-11-06 — decided by JC (keep CLAUDE.md caps)
 **Decision:** at most 20 phase iterations (ref_002 … ref_020); stop after 3 consecutive misses; at most 2,000 more Street View requests ($0 within the free tier); every CLAUDE.md hard rule still applies. On any stop: full report, then wait for JC.
 **Owner:** JC
+
+## OD-019 — Refinement phase 2: target 0.90, re-aimed zoom, Codex proposals
+
+**Status:** CLOSED 2026-11-07 — decided by JC: "re-aim the zoom images and keep refining until 90% accuracy. I said 98 but 90 is when we start talking of effectiveness. Also let Codex suggest how to improve the recognition of the lights and perhaps creating new databases or suggestions."
+**Decision:**
+- **Target:** light-call precision ≥ 0.90 **and** recall ≥ 0.90 on DECIDE, then confirmed on EXAM (second look, PD-004). "Accuracy" is read as precision and recall, the same structure as OD-016, which is stricter than raw accuracy.
+- **Loop restarts as phase 2** (`ref_006 …`). The consecutive-miss counter is reset by JC's instruction. The other caps carry over: CLAUDE.md allows 20 phase iterations and 5 are used (iter_001, ref_002–005), so 15 remain; at most 2,000 extra Street View requests since OD-018.
+- **Re-aimed zoom** (JC-directed): each pole's zoom image is aimed from the pole's direction in its own best Street View sighting (pixel → azimuth, no map-position error). It runs as one iteration, implemented by the orchestrator and decided by the DECIDE rule like any other change.
+- **Codex proposals:** Codex writes improvement proposals (methods, data sources, new databases). The orchestrator reviews them for licence, terms and isolation. Proposals that only change the pipeline go into the guidance file; anything needing a new data source or spend goes to JC.
+**Owner:** JC

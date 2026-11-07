@@ -49,3 +49,12 @@
 **Root cause:** the orchestrator's protocol text named the exam location; it is also readable in `src/evaluation/holdout.py`.
 **Impact on results:** none found. Codex did not access the exam (no command, no read). But Codex now knows the location, so exam isolation from here on rests on detection, not secrecy: every Codex command and output is scanned, and any reference that is not a read of an allowed document voids the iteration.
 **Disposition:** override mechanism kept: evidence required, recorded in guard.json, reviewed by the auditor. **Pending JC ratification.**
+
+## PD-004 — EXAM scored a second time at the end of refinement phase 2 (pre-declared)
+
+**Date:** 2026-11-07 (declared before phase 2 starts)
+**Protocol:** OD-016 / `06_refinement_protocol.md` §2: "EXAM is scored once".
+**What will happen:** EXAM was scored once (83a5a5f) when phase 1 stopped. JC then continued the refinement (OD-019). EXAM will be scored a second time when phase 2 ends.
+**Why it stays defensible:** no decision, parameter or guidance has used the first EXAM result; phase 2 decisions use DECIDE only; EXAM is still never shown to Codex. The phase 2 report will show both EXAM results side by side.
+**Residual risk:** the orchestrator knows the first EXAM result, so two looks are weaker evidence than one. A fresh, unbiased exam set (≈150 poles from all predicted poles, labelled by JC) would remove this. It is recommended in the final report §7 and stays open.
+**Disposition:** pre-declared; pending JC ratification.
