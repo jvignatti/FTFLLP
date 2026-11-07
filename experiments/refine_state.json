@@ -53,10 +53,15 @@
       "ref": "ref_006",
       "change": "Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)",
       "decision": "MISS"
+    },
+    {
+      "ref": "ref_007",
+      "change": "Use pinned OWLv2-large for zoom fixture scoring only. Apache-2.0; loaded offline. Tests: 56 passed, 1 skipped with process-local directory-permission workaround; unmodified pytest remains blocked by 8",
+      "decision": "MISS"
     }
   ],
-  "iterations_used": 5,
-  "consecutive_misses": 1,
+  "iterations_used": 6,
+  "consecutive_misses": 2,
   "stop": null,
   "devset": {
     "source": "label_002",

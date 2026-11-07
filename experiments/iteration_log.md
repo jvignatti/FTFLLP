@@ -90,3 +90,12 @@ In ref_003 Codex submitted a change that its own DEV evaluation showed was worse
 - **Rule:** DECIDE F1 0.6667 -> 0.5854 (-0.0813, need >= 0.01); recall drop +0.1765 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
 - **State:** current ref_002, iterations used 5, consecutive misses 1, stop None
 - AGENT-DECIDED, pending JC review.
+
+## ref_007 — 2026-11-07 — MISS
+
+- **Change (Codex):** Use pinned OWLv2-large for zoom fixture scoring only. Apache-2.0; loaded offline. Tests: 56 passed, 1 skipped with process-local directory-permission workaround; unmodified pytest remains blocked by 8 temporary-directory setup errors.
+- **Variable:** zoom fixture scorer model (google/owlv2-base-patch16-ensemble@cfd3195ba4ea9592eec887ded089f4c08eff231d → google/owlv2-large-patch14-ensemble@95e26936e865f87db1742128404b3c035d47d89d)
+- **DECIDE:** precision 0.5833 [0.388, 0.755], recall 0.8235 [0.59, 0.938], F1 0.6829
+- **Rule:** DECIDE F1 0.6667 -> 0.6829 (+0.0162, need >= 0.01); recall drop +0.0589 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
+- **State:** current ref_002, iterations used 6, consecutive misses 2, stop None
+- AGENT-DECIDED, pending JC review.
