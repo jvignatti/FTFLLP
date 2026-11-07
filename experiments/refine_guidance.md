@@ -1,0 +1,8 @@
+- The zoom light threshold (`sampling.zoom.threshold`) has been decided three times: 0.15 (ACCEPT, ref_002), 0.20 (MISS, ref_003) and 0.10 (MISS, ref_004). Do not change it again unless your change is something else that makes a new threshold necessary.
+- Look at WHY the failing poles fail (open their images) and change the mechanism, not a dial. Levers not yet tried:
+  - what Stage 2 looks for: luminaire / distractor query wording, on the 90° crops or on the zoom frame
+  - where in the zoom frame a light box may be: a fixture sits at the pole top or at the end of an arm, not on spans of wire or on trees
+  - zoom frames where the pole is not centred (mis-aimed zoom): fall back to the 90° call instead of trusting the zoom
+  - how the zoom evidence and the multi-view 90° evidence are combined into one call per pole
+  - dropping weak pole detections that are not poles at all (e.g. a pole-score floor)
+- One idea per iteration. Keep it only if it improves DEV F1.

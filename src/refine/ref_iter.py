@@ -72,6 +72,12 @@ def task_prompt(n: int, dev: dict, history: list[dict]) -> str:
              f"{'' if f['matched_pole'] else ' (no predicted pole matched)'}; images: " + ", ".join(f["images"])
              for f in fails[:40]]
     hist = "\n".join(f"- {h['ref']}: {h['change']} -> {h['decision']}" for h in history) or "- (none yet)"
+    gfile = EXPERIMENTS / "refine_guidance.md"            # orchestrator guidance (committed => auditable)
+    guidance = gfile.read_text(encoding="utf-8").strip() if gfile.exists() else ""
+    from collections import Counter
+    kinds = Counter(("missed light" if f["ai_label"] == "light" else f"called lit but you labeled it {f['ai_label']}")
+                    for f in fails)
+    breakdown = ", ".join(f"{v} {k}" for k, v in kinds.most_common()) or "none"
     return f"""You are refining a streetlight-inventory pipeline (Python, repo at the current directory) under a strict
 methodology. Read `docs/technical/06_refinement_protocol.md` first. This is iteration ref_{n:03d}.
 
@@ -96,6 +102,10 @@ RULES (violations are rejected and count as a miss):
 Previous iterations (decided by the orchestrator on a hidden set; numbers not shown):
 {hist}
 
+ORCHESTRATOR GUIDANCE (from the decisions above, never from hidden-set numbers):
+{guidance or "- none"}
+
+DEV failure breakdown: {breakdown}.
 Current DEV failures (first 40; open the images to see why):
 {chr(10).join(lines)}
 
