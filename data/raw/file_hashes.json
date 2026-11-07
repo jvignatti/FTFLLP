@@ -7,7 +7,9 @@
   "ground_truth": {},
   "manifests": {
     "montpelier_main": "7f07be77a55b4169704667cc521252cf4e9f872954dd3e4b85bd1f7b141e47b9",
-    "montpelier_barre": "77a41c9660c4fa2edab633a528ea514fdfffc73f87741fdfed45d8bf9805fbfa"
+    "montpelier_barre": "77a41c9660c4fa2edab633a528ea514fdfffc73f87741fdfed45d8bf9805fbfa",
+    "montpelier_main_zoom": "2b54b236c0219f57e5ac27d26b0d9ab6a66455fb352a46e6d669918265ef789a",
+    "montpelier_barre_zoom": "9195b72229cbfde4d7f68356d778e5f1648298aff4fdaa9790d16cdd7a11337e"
   },
   "priors": {
     "gmp_poles": "f212ad70e40ff3d594b6315b08e2df0269e76c37b6f2edef659d9ffe12a33d51",
