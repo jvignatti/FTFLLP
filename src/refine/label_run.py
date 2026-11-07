@@ -17,6 +17,7 @@ from src.utils.hashing import sha256_bytes, sha256_file
 from src.utils.io import DATA_PROCESSED, EXPERIMENTS, REPO_ROOT, write_json
 
 STATE = DATA_PROCESSED / "apply_chain_001" / "montpelier_main"
+GATE_MIN_N = 30          # OD-017 gate (>= 0.90 agreement) is only judged on >= 30 decided DECIDE poles
 
 
 def _commit(msg: str):
@@ -81,10 +82,13 @@ def run(label_id: str, state_dir: Path = STATE, pilot: int | None = None, batch:
     res = {"label_id": label_id, "labels": len(lab), "by_label": dict(collections.Counter(lab.label)),
            "mean_confidence": round(float(lab.confidence.mean()), 3),
            "agreement_with_JC_on_DECIDE": agree,
-           "training_gate_0.90_passed": bool(agree["light_vs_not_accuracy"] is not None and agree["light_vs_not_accuracy"] >= 0.90),
+           "training_gate": ("PASSED" if (agree["compared"] - agree["ai_unsure"]) >= GATE_MIN_N
+                             and agree["light_vs_not_accuracy"] >= 0.90 else
+                             "NOT PASSED" if (agree["compared"] - agree["ai_unsure"]) >= GATE_MIN_N else
+                             f"NOT JUDGED (needs >= {GATE_MIN_N} decided DECIDE poles)"),
            "labels_file_sha256": sha256_file(work / "labels.json")}
     write_json(exp / "result.json", res)
     _commit(f"{label_id} [result] {res['labels']} labels {res['by_label']}; agreement with JC on DECIDE "
             f"{agree['light_vs_not_accuracy']} (n={agree['compared']}); training gate "
-            f"{'PASSED' if res['training_gate_0.90_passed'] else 'not passed'}")
+            f"{res['training_gate']}")
     return res

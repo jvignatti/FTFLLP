@@ -20,6 +20,6 @@
     "ai_light_precision": 1.0,
     "ai_light_recall": 1.0
   },
-  "training_gate_0.90_passed": true,
-  "labels_file_sha256": "7ef8fa1dae7f9ca83e4a748e656af32dfb20cd2ea0afc325d57399fd02416389"
+  "labels_file_sha256": "7ef8fa1dae7f9ca83e4a748e656af32dfb20cd2ea0afc325d57399fd02416389",
+  "training_gate": "NOT JUDGED (pilot: 4 decided DECIDE poles; gate needs >= 30). Earlier commit message 'PASSED' overstated it."
 }
