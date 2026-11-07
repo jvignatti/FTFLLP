@@ -81,3 +81,12 @@ In ref_003 Codex submitted a change that its own DEV evaluation showed was worse
 - AGENT-DECIDED, pending JC review.
 
 **ref_005 clarification:** the `REJECTED_PROTOCOL` label above comes from the guard's empty-change check. Codex replied `NONE` under rule 7 after trying three mechanisms on DEV (fusing zoom and multi-view evidence, spatial filtering of the zoom light box, a pole-score floor), and none improved DEV F1. Rule 7 counts that as a miss. Third consecutive miss → **STOP (OD-018)**. The audit returned PASS.
+
+## ref_006 — 2026-11-07 — MISS
+
+- **Change (Codex):** Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)
+- **Variable:** sampling.zoom.aim (map_position → sighting_azimuth)
+- **DECIDE:** precision 0.5 [0.314, 0.686], recall 0.7059 [0.469, 0.867], F1 0.5854
+- **Rule:** DECIDE F1 0.6667 -> 0.5854 (-0.0813, need >= 0.01); recall drop +0.1765 (max 0.02); GMP coverage drop +0.0000 (max 0.02)
+- **State:** current ref_002, iterations used 5, consecutive misses 1, stop None
+- AGENT-DECIDED, pending JC review.

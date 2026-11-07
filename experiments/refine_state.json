@@ -48,10 +48,15 @@
       "ref": "ref_005",
       "change": "NONE",
       "decision": "REJECTED_PROTOCOL"
+    },
+    {
+      "ref": "ref_006",
+      "change": "Zoom aim policy: map_position -> sighting_azimuth (re-aimed zoom images from each pole pixel azimuth in its own sighting)",
+      "decision": "MISS"
     }
   ],
-  "iterations_used": 4,
-  "consecutive_misses": 0,
+  "iterations_used": 5,
+  "consecutive_misses": 1,
   "stop": null,
   "devset": {
     "source": "label_002",
