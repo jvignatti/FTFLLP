@@ -1,0 +1,25 @@
+{
+  "label_id": "label_001_pilot",
+  "labels": 12,
+  "by_label": {
+    "no_light": 7,
+    "light": 3,
+    "unsure": 2
+  },
+  "mean_confidence": 0.925,
+  "agreement_with_JC_on_DECIDE": {
+    "split": "DECIDE",
+    "compared": 5,
+    "ai_unsure": 1,
+    "light_vs_not_accuracy": 1.0,
+    "accuracy_ci95": [
+      0.51,
+      1.0
+    ],
+    "three_way_accuracy": 1.0,
+    "ai_light_precision": 1.0,
+    "ai_light_recall": 1.0
+  },
+  "training_gate_0.90_passed": true,
+  "labels_file_sha256": "7ef8fa1dae7f9ca83e4a748e656af32dfb20cd2ea0afc325d57399fd02416389"
+}
