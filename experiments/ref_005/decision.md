@@ -13,3 +13,7 @@
 **State after:** current = ref_002; iterations used 4; consecutive misses 3; stop = 3_CONSECUTIVE_MISSES
 
 AGENT-DECIDED (mechanical rule), pending JC review.
+
+## Orchestrator clarification
+
+The verdict label `REJECTED_PROTOCOL` comes from the guard's non-empty-change check. It is **not** a rule violation: Codex followed rule 7 exactly. It tried three mechanisms on DEV (fusing zoom and multi-view evidence, spatial filtering of the zoom light box, a pole-score floor), none improved DEV F1, and it reverted everything and replied `NONE`. Rule 7 counts a `NONE` round as a miss. That makes three consecutive misses (ref_003, ref_004, ref_005), so the loop **stops** (OD-018). Next per protocol §2: score EXAM once on the current best state (ref_002), then write the final report.
