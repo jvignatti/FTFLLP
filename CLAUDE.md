@@ -8,6 +8,13 @@ Phase 1 goal: prove or kill the concept on one corridor in Montpelier, then rete
 
 This is a methodology-driven system. It follows the FTFLFD discipline: one change per iteration, frozen benchmarks, full lineage, every failure logged. The aim is to open the road for a team, not to ship a product. Whoever picks this up should be able to see exactly what was tried, what worked, and why.
 
+## AI Refinement Phase (from 2026-11-06)
+
+Before any refinement work, read `docs/technical/06_refinement_protocol.md`: it governs this phase (roles, DECIDE/EXAM holdout, per-stage commits, stop rules). Where it conflicts with the rules below, it wins, by JC's decisions OD-015 … OD-018:
+- Codex (OpenAI) may see Street View images, label them and tune the pipeline; Claude Code orchestrates and guards the method.
+- JC's 127 reviewed poles are exam material in `$FTFLLP_HOLDOUT_DIR`, read only by `src/evaluation/`, with the same isolation as ground truth.
+- Fine-tuning on AI labels of non-exam poles is allowed after a written zero-shot exhaustion note.
+
 ## Core Principles (Non-Negotiable)
 
 1. **One change per iteration.** Every iteration changes exactly one thing: one model, one threshold, one sampling parameter, one geolocation method, or one dedup parameter. Never two.
