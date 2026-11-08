@@ -213,3 +213,5 @@
 - **Imagery:** existing images only (no new Street View requests).
 **Supersedes for labelling:** the four-way labels of OD-020 (B1's previous label set is not used).
 **Owner:** JC
+
+**OD-021 finding (2026-11-08, before any light call):** geometry alone does not reliably mark the GMP pole. On the 98 Montpelier pictures, the projected GMP position falls a median of 28 px (≈1.0 m) from the nearest detected pole in the same image (p75 46 px ≈ 1.7 m, p90 67 px ≈ 2.4 m). Only **28 of 98 (29%)** land within a pole's width. Cause: GMP positional accuracy combined with Street View camera position, typically 1–2 m, with 2–3 poles in many frames. Claude's first light analysis is **paused** until JC decides how poles are matched to pictures.
