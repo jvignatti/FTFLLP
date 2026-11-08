@@ -60,6 +60,7 @@
     <button id="prev">◀ Prev <kbd>K</kbd></button>
     <button id="next">Next ▶ <kbd>J</kbd></button>
     <button id="nextUn">Next unreviewed <kbd>U</kbd></button>
+    <button id="back" title="Go back to the pole you labeled last (relabel it; the latest label wins)">↩ Back <kbd>B</kbd></button>
   </div>
   <div id="asset" class="muted">Select a pole on the map or press <kbd>U</kbd>.</div>
   <div class="row dec" id="decisions" style="display:none">
@@ -97,7 +98,7 @@ bases["VCGI orthophoto"].addTo(map);
 const gmpLayer = L.layerGroup().addTo(map), assetLayer = L.layerGroup().addTo(map);
 L.control.layers(bases, {"GMP poles": gmpLayer}).addTo(map);
 
-let RUN = null, ASSETS = [], BYKEY = {}, DEC = {}, MARK = {}, QUEUE = [], CUR = null, SIGHT = {}, SL = {};
+let RUN = null, ASSETS = [], BYKEY = {}, DEC = {}, MARK = {}, QUEUE = [], CUR = null, SIGHT = {}, SL = {}, HIST = [];
 
 async function j(url, opt) { const r = await fetch(url, opt); const b = await r.json(); if (!r.ok) throw new Error(b.error || r.status); return b; }
 
@@ -133,7 +134,7 @@ async function loadRun() {
         : `asset ${a.asset_key} · lum ${a.luminaire_score.toFixed(2)}${a.zoom_score != null ? ' · zoom ' + a.zoom_score.toFixed(2) : ''}`);
   });
   if (ASSETS.length) map.fitBounds(L.latLngBounds(ASSETS.map(a => [a.lat, a.lon])).pad(0.05));
-  buildQueue(); CUR = null; $('#sightings').innerHTML = ''; $('#decisions').style.display = 'none'; $('#noteRow').style.display='none';
+  buildQueue(); CUR = null; HIST = []; $('#sightings').innerHTML = ''; $('#decisions').style.display = 'none'; $('#noteRow').style.display='none';
   $('#asset').innerHTML = 'Select a pole on the map or press <kbd>U</kbd>.';
 }
 
@@ -218,7 +219,7 @@ async function decide(dec) {
   try {
     const r = await j('/api/decision', {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({run: RUN, asset_key: CUR.asset_key, decision: dec, sightings: SL, note: $('#note').value})});
-    DEC[CUR.asset_key] = r; MARK[CUR.asset_key].setStyle(style(CUR));
+    DEC[CUR.asset_key] = r; MARK[CUR.asset_key].setStyle(style(CUR)); HIST.push(CUR.asset_key);
     $('#saved').textContent = `Saved: ${dec} (asset ${CUR.asset_key})`;
     buildQueue(); step(1, true);
   } catch (e) { $('#saved').textContent = 'Not saved: ' + e.message; }
@@ -233,6 +234,8 @@ function step(dir, unreviewedOnly) {
 }
 document.querySelectorAll('#decisions button').forEach(b => b.onclick = () => decide(b.dataset.d));
 $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1); $('#nextUn').onclick = () => step(1, true);
+function back() { const k = HIST.pop(); if (k !== undefined) select(k); }
+$('#back').onclick = back;
 $('#filter').onchange = () => { buildQueue(); };
 $('#run').onchange = loadRun;
 document.addEventListener('keydown', e => {
@@ -240,13 +243,14 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   const m = {a:'accept', n:'no_light', l:'has_light', p:'not_pole', w:'wrong_location', s:'unsure'};
   if (m[k] && !(CUR && CUR.blind && (k === 'a' || k === 'w'))) decide(m[k]); else if (k === 'j' || k === 'arrowright') step(1); else if (k === 'k' || k === 'arrowleft') step(-1);
-  else if (k === 'u') step(1, true); else if (k === 'escape') $('#zoom').style.display = 'none';
+  else if (k === 'u') step(1, true); else if (k === 'b' || k === 'backspace') { e.preventDefault(); back(); }
+  else if (k === 'escape') $('#zoom').style.display = 'none';
 });
 (async () => {
   const runs = await j('/api/runs');
   const pick = runs.find(r => r.startsWith('benchmark/')) || 'apply_chain_001/montpelier_main';
   $('#run').innerHTML = runs.map(r => `<option ${r === pick ? 'selected' : ''}>${r}</option>`).join('');
-  if (pick.startsWith('benchmark/')) $('#filter').value = 'unreviewed';
+  if (pick.startsWith('benchmark/')) $('#filter').value = 'all';
   await loadRun();
 })();
 </script>
