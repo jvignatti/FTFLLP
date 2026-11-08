@@ -69,6 +69,7 @@
     <button data-d="has_light" class="bad">✗ Has light <kbd>L</kbd></button>
     <button data-d="not_pole" class="bad">✗ Not a pole <kbd>P</kbd></button>
     <button data-d="unsure" title="Can't tell light vs pole top vs branch at this resolution">? Can't tell <kbd>S</kbd></button>
+    <button data-d="skip" title="Leave this pole out of scoring">⤼ Skip <kbd>S</kbd></button>
     <button data-d="wrong_location">⌖ Wrong location <kbd>W</kbd></button>
   </div>
   <div class="row" id="noteRow" style="display:none"><input type="text" id="note" placeholder="note (optional)" style="flex:1"></div>
@@ -104,7 +105,7 @@ async function j(url, opt) { const r = await fetch(url, opt); const b = await r.
 
 function color(a) {
   const d = DEC[a.asset_key];
-  if (d && a.blind) return d.decision === 'has_light' ? 'var(--ok)' : d.decision === 'unsure' ? '#c7c7cc' : 'var(--bad)';
+  if (d && a.blind) return d.decision === 'has_light' ? 'var(--ok)' : (d.decision === 'unsure' || d.decision === 'skip') ? '#c7c7cc' : 'var(--bad)';
   if (d) return d.decision === 'accept' ? 'var(--ok)' : d.decision === 'unsure' ? '#999' : 'var(--bad)';
   if (a.blind) return '#8e8e93';
   return a.has_luminaire ? 'var(--lit)' : 'var(--unlit)';
@@ -173,7 +174,8 @@ async function select(key) {
     ${d ? `<br><span class="done">Reviewed: ${d.decision}${d.note ? ' — ' + d.note : ''}</span>` : ''}`;
   $('#decisions').style.display = ''; $('#noteRow').style.display = '';
   document.querySelectorAll('#decisions button').forEach(b => {
-    const hide = a.blind && (b.dataset.d === 'accept' || b.dataset.d === 'wrong_location');
+    const binaryHide = a.binary ? ['accept', 'wrong_location', 'not_pole', 'unsure'] : ['skip'];
+    const hide = (a.blind && (b.dataset.d === 'accept' || b.dataset.d === 'wrong_location')) || binaryHide.includes(b.dataset.d);
     b.style.display = hide ? 'none' : '';
     if (b.dataset.d === 'has_light') b.innerHTML = a.blind ? '✓ Light <kbd>L</kbd>' : '✗ Has light <kbd>L</kbd>';
     if (b.dataset.d === 'has_light') b.className = a.blind ? 'ok' : 'bad';
@@ -241,16 +243,17 @@ $('#run').onchange = loadRun;
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  const m = {a:'accept', n:'no_light', l:'has_light', p:'not_pole', w:'wrong_location', s:'unsure'};
+  const m = (CUR && CUR.binary) ? {n:'no_light', l:'has_light', s:'skip'}
+            : {a:'accept', n:'no_light', l:'has_light', p:'not_pole', w:'wrong_location', s:'unsure'};
   if (m[k] && !(CUR && CUR.blind && (k === 'a' || k === 'w'))) decide(m[k]); else if (k === 'j' || k === 'arrowright') step(1); else if (k === 'k' || k === 'arrowleft') step(-1);
   else if (k === 'u') step(1, true); else if (k === 'b' || k === 'backspace') { e.preventDefault(); back(); }
   else if (k === 'escape') $('#zoom').style.display = 'none';
 });
 (async () => {
   const runs = await j('/api/runs');
-  const pick = runs.find(r => r.startsWith('benchmark/')) || 'apply_chain_001/montpelier_main';
+  const pick = runs.find(r => r.startsWith('labelsets/')) || runs.find(r => r.startsWith('benchmark/')) || 'apply_chain_001/montpelier_main';
   $('#run').innerHTML = runs.map(r => `<option ${r === pick ? 'selected' : ''}>${r}</option>`).join('');
-  if (pick.startsWith('benchmark/')) $('#filter').value = 'all';
+  if (pick.startsWith('benchmark/') || pick.startsWith('labelsets/')) $('#filter').value = 'all';
   await loadRun();
 })();
 </script>

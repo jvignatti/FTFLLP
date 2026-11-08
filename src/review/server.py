@@ -25,7 +25,7 @@ from src.utils.io import DATA_PROCESSED, DATA_RAW, load_config
 
 HERE = Path(__file__).resolve().parent
 AUDIT = DATA_PROCESSED / "audit" / "decisions.jsonl"
-DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location", "unsure"}
+DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location", "unsure", "skip"}
 SIGHTING_LABELS = {"light", "no_light", "unsure", ""}
 _lock = threading.Lock()
 
@@ -34,7 +34,7 @@ def _runs() -> dict[str, Path]:
     out = {}
     for d in (sorted(DATA_PROCESSED.glob("apply_*/*")) + sorted(DATA_PROCESSED.glob("chain_*/*"))
               + sorted(DATA_PROCESSED.glob("explore_*/*")) + sorted(DATA_PROCESSED.glob("iterations/*"))
-              + sorted(DATA_PROCESSED.glob("benchmark/*/*"))):
+              + sorted(DATA_PROCESSED.glob("benchmark/*/*")) + sorted(DATA_PROCESSED.glob("labelsets/*"))):
         if (d / "assets.parquet").exists():
             key = f"{d.parent.name}/{d.name}"
             if d.parent.parent.name == "benchmark":          # benchmark/B1/label_set
@@ -58,6 +58,7 @@ class Store:
         self.zoom_scores = self._zoom_scores()
         self.cache: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
         self.blind: dict[str, bool] = {}
+        self.binary: dict[str, bool] = {}
         self.corridor: dict[str, str] = {}
         self.zoff = load_config("sampling")["zoom"]["image_id_offset"]
 
@@ -80,6 +81,7 @@ class Store:
             a["lon"], a["lat"] = lon, lat
             self.cache[name] = (a, o)
             self.blind[name] = (d / "blind.flag").exists()
+            self.binary[name] = (d / "binary.flag").exists()
             cf = d / "corridor.txt"
             self.corridor[name] = cf.read_text().strip() if cf.exists() else (
                 "montpelier_barre" if "barre" in name else "montpelier_main")
@@ -112,7 +114,9 @@ class Store:
         pz = pd.read_parquet(panos_path(self.corridor.get(name)))
         d = np.hypot(pz.x.to_numpy() - x, pz.y.to_numpy() - y)
         out = []
-        for k in np.argsort(d)[:8]:
+        # OD-021: prefer views 8-20 m from the pole (closest to 12 m), then any 3-30 m view
+        order = sorted(np.flatnonzero(d <= 30), key=lambda i: (not (8 <= d[i] <= 20), abs(d[i] - 12)))
+        for k in order[:12]:
             if len(out) >= n or d[k] < 3 or d[k] > 30:
                 continue
             pn = pz.iloc[int(k)]
@@ -160,6 +164,7 @@ class Store:
                           "detection_offset_m", "pole_score"):
                     r[k] = None
                 r["blind"] = True
+                r["binary"] = self.binary.get(name, False)
         return recs
 
     def representative(self, name: str, key: int) -> dict | None:
@@ -233,7 +238,7 @@ class Store:
 
 def _audit_file(run: str | None):
     """Blind benchmark runs write to the exam store outside the repo (location known only to src/evaluation)."""
-    if run and run.startswith("benchmark/"):
+    if run and (run.startswith("benchmark/") or run.startswith("labelsets/")):
         from src.evaluation.run import label_intake_file
         return label_intake_file(run)
     return AUDIT
@@ -266,7 +271,7 @@ def record(body: dict, store: Store) -> dict:
            "label_target": ({k: v for k, v in (store.representative(run, key) or {}).items()
                              if k in ("image_id", "pole_box", "pole_line", "method")} if blind else None),
            "reviewed_has_luminaire": {"accept": pred, "no_light": False, "has_light": True,
-                                      "not_pole": False, "wrong_location": None, "unsure": None}[dec],
+                                      "not_pole": False, "wrong_location": None, "unsure": None, "skip": None}[dec],
            "location_checked": dec == "wrong_location",   # JC reviews the light call, not the position
            "sightings": sl, "note": str(body.get("note") or "")[:500], "reviewer": "JC"}
     f_out = _audit_file(run)

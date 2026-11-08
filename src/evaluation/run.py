@@ -75,6 +75,6 @@ def holdout_agreement(split: str, ai_labels: dict, assets, obs) -> dict:
 def label_intake_file(run: str):
     """Blind benchmark labels go straight to the exam store (outside the repo)."""
     from src.evaluation import holdout
-    if not run.startswith("benchmark/"):
-        raise ValueError("intake is only for prediction-blind benchmark runs")
+    if not (run.startswith("benchmark/") or run.startswith("labelsets/")):
+        raise ValueError("intake is only for prediction-blind label sets")
     return holdout.label_intake_file(run)
