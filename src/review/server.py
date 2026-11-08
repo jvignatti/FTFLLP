@@ -175,6 +175,15 @@ class Store:
         row = a[a.asset_key == key]
         if row.empty:
             raise KeyError(key)
+        if "rep_image_id" in row and not pd.isna(row.iloc[0].rep_image_id):    # OD-021 snapped GMP pole
+            iid = int(row.iloc[0].rep_image_id)
+            mm = self.meta.loc[iid]
+            return {"obs_id": f"gmp_{int(key)}", "image_id": iid, "pano_id": mm.pano_id,
+                    "heading": round(float(mm.heading_deg), 1), "capture_date": mm.capture_date,
+                    "pole_box": json.loads(row.iloc[0].rep_box), "lum_box": None, "pole_score": None,
+                    "luminaire_score": None, "luminaire_query": None,
+                    "pole_query": "Label the pole in the MAGENTA box: light or no light",
+                    "range_m": float(row.iloc[0].rep_range_m), "method": "gmp_snapped"}
         members = [m for m in row.iloc[0].member_obs if m in o.index]
         if not members:
             v = self._gmp_only_views(name, float(row.iloc[0].x), float(row.iloc[0].y), n=1)
