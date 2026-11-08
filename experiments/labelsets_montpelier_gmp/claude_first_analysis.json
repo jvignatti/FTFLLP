@@ -1,0 +1,12 @@
+{
+  "poles": 89,
+  "light": 17,
+  "no_light": 32,
+  "skip": 40,
+  "medium_confidence_light": 7,
+  "skip_reasons": {
+    "box_not_on_pole": 24,
+    "top_not_visible_or_crop_too_small": 11,
+    "attachment_unclear": 5
+  }
+}
