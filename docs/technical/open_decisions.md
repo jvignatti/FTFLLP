@@ -193,3 +193,11 @@
 5. B1 is scored **once** with the frozen config, reported with Wilson intervals, and **never used to choose or tune anything**.
 **Budget:** about 1,100 Street View requests (720 for 90° views, ~180 pipeline zooms, ~180 display zooms, plus GMP-only candidates), within the 1,563 left under OD-018.
 **Owner:** JC
+
+## Finding F-1 — Dedup merges different poles into one asset (found by JC while labelling B1)
+
+**Status:** OPEN — observed 2026-11-07
+**Observation:** in B1's label view, JC noticed that a candidate's second and third pictures sometimes show a **different object**. The DBSCAN merge (eps 5 m), plus GMP snapping, groups sightings of distinct nearby poles into one asset. With the any/consensus light rule, a light on one pole can then be credited to a merged neighbour (false lights), and positions blur.
+**Immediate fix (labelling only):** blind label sets show **one** picture per candidate: the pole's best sighting (highest pole score, 8–20 m) with the magenta box on exactly the object to label. Each label stores that `label_target` (image + box), so B1 is scored per object, not per merged group.
+**Pipeline follow-up (Montpelier fresh run, one change each):** merge only sightings whose rays agree (triangulation, deferred list), tighter eps (deferred eps sweep), or recompute the light call per member after merging (Codex P09).
+**Owner:** JC / CC

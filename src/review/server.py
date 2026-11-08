@@ -162,11 +162,37 @@ class Store:
                 r["blind"] = True
         return recs
 
+    def representative(self, name: str, key: int) -> dict | None:
+        """The single picture JC labels in blind mode: the pole's best 90-degree sighting (highest pole score
+        among sightings 8-20 m away, else highest overall) with its pole box; for GMP-only candidates the
+        nearest view with the projected pole line. Deterministic, so the label is tied to one object."""
+        a, o = self.run(name)
+        row = a[a.asset_key == key]
+        if row.empty:
+            raise KeyError(key)
+        members = [m for m in row.iloc[0].member_obs if m in o.index]
+        if not members:
+            v = self._gmp_only_views(name, float(row.iloc[0].x), float(row.iloc[0].y), n=1)
+            return v[0] if v else None
+        s = o.loc[members].reset_index(drop=True).copy()
+        s["_in"] = s.range_m.between(8, 20)
+        r = s.sort_values(["_in", "pole_score", "obs_id"], ascending=[False, False, True]).iloc[0]
+        mm = self.meta.loc[int(r.image_id)]
+        return {"obs_id": r.obs_id, "image_id": int(r.image_id), "pano_id": mm.pano_id,
+                "heading": round(float(mm.heading_deg), 1), "capture_date": mm.capture_date,
+                "pole_box": [float(r.x0), float(r.y0), float(r.x1), float(r.y1)], "lum_box": None,
+                "pole_score": None, "luminaire_score": None, "luminaire_query": None,
+                "pole_query": "Label the object in the MAGENTA box",
+                "range_m": None if pd.isna(r.range_m) else round(float(r.range_m), 1), "method": "representative"}
+
     def sightings(self, name: str, key: int) -> list[dict]:
         a, o = self.run(name)
         row = a[a.asset_key == key]
         if row.empty:
             raise KeyError(key)
+        if self.blind.get(name):                       # blind labelling: one picture, one object
+            r1 = self.representative(name, key)
+            return [r1] if r1 else []
         out = []
         zraw = row.iloc[0].get("zoom_image_id", -1) if "zoom_image_id" in row else -1
         zid = -1 if pd.isna(zraw) else int(zraw)          # GMP-only candidates have no pipeline zoom (NaN)
@@ -205,10 +231,19 @@ class Store:
         return out
 
 
+def _audit_file(run: str | None):
+    """Blind benchmark runs write to the exam store outside the repo (location known only to src/evaluation)."""
+    if run and run.startswith("benchmark/"):
+        from src.evaluation.run import label_intake_file
+        return label_intake_file(run)
+    return AUDIT
+
+
 def latest_decisions(run: str | None = None) -> dict:
     out = {}
-    if AUDIT.exists():
-        for line in AUDIT.read_text(encoding="utf-8").splitlines():
+    f = _audit_file(run)
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             if run is None or r["run"] == run:
                 out[(r["run"], r["asset_key"])] = r
@@ -228,12 +263,15 @@ def record(body: dict, store: Store) -> dict:
     rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "run": run, "asset_key": key, "decision": dec,
            "predicted_has_luminaire": pred,
            "blind": blind,
+           "label_target": ({k: v for k, v in (store.representative(run, key) or {}).items()
+                             if k in ("image_id", "pole_box", "pole_line", "method")} if blind else None),
            "reviewed_has_luminaire": {"accept": pred, "no_light": False, "has_light": True,
                                       "not_pole": False, "wrong_location": None, "unsure": None}[dec],
            "location_checked": dec == "wrong_location",   # JC reviews the light call, not the position
            "sightings": sl, "note": str(body.get("note") or "")[:500], "reviewer": "JC"}
-    AUDIT.parent.mkdir(parents=True, exist_ok=True)
-    with _lock, open(AUDIT, "a", encoding="utf-8") as f:
+    f_out = _audit_file(run)
+    f_out.parent.mkdir(parents=True, exist_ok=True)
+    with _lock, open(f_out, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec) + "\n")
     return rec
 

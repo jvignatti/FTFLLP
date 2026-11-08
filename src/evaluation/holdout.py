@@ -196,3 +196,11 @@ def protected_pattern() -> str:
     dir_rx = r"[/\\]+".join(re.escape(p) for p in parts)
     return "|".join([re.escape(HOLDOUT_ENV), re.escape(GT_ENV), re.escape(DEFAULT_DIR.name), re.escape(EXAM_FILE),
                      r"decisions\.jsonl", r"labels_snapshot", dir_rx])
+
+
+def label_intake_file(run: str) -> Path:
+    """Where prediction-blind benchmark labels are written as JC makes them: inside the exam store,
+    never inside the repo tree (OD-020). The review server gets this path through src.evaluation.run."""
+    d = holdout_dir() / "intake"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / (run.replace("/", "__") + ".jsonl")
