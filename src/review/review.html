@@ -118,7 +118,7 @@ function style(a) {
 
 async function loadRun() {
   RUN = $('#run').value;
-  const ctx = await j(`/api/context?run=${encodeURIComponent($('#run').value)}`);
+  const ctx = await j('/api/context');
   gmpLayer.clearLayers();
   L.polyline(ctx.corridor, {color:'#444', weight:2, opacity:.6}).addTo(gmpLayer);
   ctx.gmp.forEach(g => L.marker([g.lat, g.lon], {icon: L.divIcon({className:'', html:'<div class="gmp-sq"></div>', iconSize:[9,9]}), interactive:true})

@@ -276,26 +276,12 @@ def record(body: dict, store: Store) -> dict:
     return rec
 
 
-def make_handler(store: Store, token: str | None = None):
-    """token=None: local-only server (no key needed). With a token (LAN mode) every request must carry it,
-    first as ?t=<token> in the link, then as a cookie; anything else gets 403."""
+def make_handler(store: Store):
     page = (HERE / "review.html").read_bytes()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
             pass
-
-        def _authorized(self, q: dict) -> bool:
-            if token is None:
-                return True
-            import hmac
-            from http.cookies import SimpleCookie
-            c = SimpleCookie(self.headers.get("Cookie", ""))
-            got = q.get("t") or (c["ftfllp_t"].value if "ftfllp_t" in c else "")
-            return hmac.compare_digest(got, token)
-
-        def _deny(self):
-            self._json({"error": "forbidden: open the link with the access key printed by the server"}, 403)
 
         def _json(self, obj, code=200):
             b = json.dumps(obj, default=str).encode()
@@ -308,14 +294,10 @@ def make_handler(store: Store, token: str | None = None):
         def do_GET(self):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
-            if not self._authorized(q):
-                return self._deny()
             try:
                 if u.path in ("/", "/index.html"):
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
-                    if token is not None:
-                        self.send_header("Set-Cookie", f"ftfllp_t={token}; HttpOnly; SameSite=Strict; Path=/")
                     self.end_headers()
                     self.wfile.write(page)
                 elif u.path == "/api/runs":
@@ -327,7 +309,7 @@ def make_handler(store: Store, token: str | None = None):
                 elif u.path == "/api/decisions":
                     self._json({str(k[1]): v for k, v in latest_decisions(q["run"]).items()})
                 elif u.path == "/api/context":
-                    self._json(context(store, q.get("run")))
+                    self._json(context(store))
                 elif u.path.startswith("/img/"):
                     iid = int(u.path.rsplit("/", 1)[1])
                     p = DATA_RAW / store.paths[iid]
@@ -343,8 +325,6 @@ def make_handler(store: Store, token: str | None = None):
                 self._json({"error": f"bad request: {e}"}, 400)
 
         def do_POST(self):
-            if not self._authorized({}):
-                return self._deny()
             if urlparse(self.path).path != "/api/decision":
                 return self._json({"error": "not found"}, 404)
             try:
@@ -357,20 +337,16 @@ def make_handler(store: Store, token: str | None = None):
     return H
 
 
-def context(store: Store, run: str | None = None) -> dict:
-    """Corridor line + GMP poles of the run's corridor for the map."""
+def context(store: Store) -> dict:
+    """Corridor line + GMP poles for the map (local only)."""
     from src.sampling.corridor import load_corridor
-    corridor = "montpelier_main"
-    if run:
-        store.run(run)
-        corridor = store.corridor.get(run, corridor)
-    line, _ = load_corridor(corridor, load_config("sampling"))
+    line, _ = load_corridor("montpelier_main", load_config("sampling"))
     xs, ys = zip(*line.coords)
     lon, lat = to_geo(list(xs), list(ys), store.crs)
     out = {"corridor": [[a, b] for a, b in zip(lat, lon)], "gmp": []}
     try:
         from src.priors import gmp
-        g = gmp.load_poles(store.crs, corridor)
+        g = gmp.load_poles(store.crs)
         glon, glat = to_geo(g.x.values, g.y.values, store.crs)
         out["gmp"] = [{"lat": a, "lon": b, "id": int(i), "use": u} for a, b, i, u in zip(glat, glon, g.gmp_id, g.POLEUSE)]
     except Exception:
@@ -378,30 +354,11 @@ def context(store: Store, run: str | None = None) -> dict:
     return out
 
 
-def _lan_ip() -> str:
-    import socket
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(("10.255.255.255", 1))          # no packet is sent; picks the LAN interface
-        return s.getsockname()[0]
-    finally:
-        s.close()
-
-
-def serve(port: int = 8765, open_browser: bool = True, lan: bool = False):
-    """Local-only by default. lan=True: listen on the LAN interface only (never a public tunnel), with a
-    per-start random access key required on every request."""
+def serve(port: int = 8765, open_browser: bool = True):
     store = Store()
-    if not lan:
-        srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store))
-        url = f"http://127.0.0.1:{port}/"
-    else:
-        import secrets
-        token = secrets.token_urlsafe(16)
-        ip = _lan_ip()
-        srv = ThreadingHTTPServer((ip, port), make_handler(store, token))
-        url = f"http://{ip}:{port}/?t={token}"
-    print(f"review server on {url}  (Ctrl+C to stop)", flush=True)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store))
+    url = f"http://127.0.0.1:{port}/"
+    print(f"review server on {url}  (Ctrl+C to stop; decisions -> {AUDIT.relative_to(DATA_PROCESSED.parent.parent)})")
     if open_browser:
         import webbrowser
         webbrowser.open(url)
