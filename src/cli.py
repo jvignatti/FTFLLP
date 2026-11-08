@@ -179,7 +179,7 @@ def cmd_explore(a):
 
 def cmd_review(a):
     from src.review.server import serve
-    serve(a.port, open_browser=not a.no_browser)
+    serve(a.port, open_browser=not a.no_browser and not a.lan, lan=a.lan)
 
 
 def cmd_review_stats(a):
@@ -215,6 +215,8 @@ def main(argv=None):
     rv = sp.add_parser("review", help="local accept/deny review server (127.0.0.1 only)")
     rv.add_argument("--port", type=int, default=8765)
     rv.add_argument("--no-browser", action="store_true")
+    rv.add_argument("--lan", action="store_true",
+                    help="listen on the local network (not the internet) with a per-start access key")
     rv.set_defaults(f=cmd_review)
     rs = sp.add_parser("review-stats", help="summarise review decisions")
     rs.add_argument("--run", default=None)
