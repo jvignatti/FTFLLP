@@ -215,3 +215,5 @@
 **Owner:** JC
 
 **OD-021 finding (2026-11-08, before any light call):** geometry alone does not reliably mark the GMP pole. On the 98 Montpelier pictures, the projected GMP position falls a median of 28 px (≈1.0 m) from the nearest detected pole in the same image (p75 46 px ≈ 1.7 m, p90 67 px ≈ 2.4 m). Only **28 of 98 (29%)** land within a pole's width. Cause: GMP positional accuracy combined with Street View camera position, typically 1–2 m, with 2–3 poles in many frames. Claude's first light analysis is **paused** until JC decides how poles are matched to pictures.
+
+**OD-021 matching rule (JC, 2026-11-08; fixed before it was applied):** each GMP pole is matched to the **detected pole** (Stage-1 box from the existing detection cache) in its chosen picture whose box centre is nearest the projected GMP position, if the offset is ≤ **2.5 m** (pixel offset × view distance ÷ focal length). That pole gets the magenta box. If no detected pole is within 2.5 m, or no view covers the pole, the GMP pole is **auto-skipped** (excluded from scoring) and the reason is recorded.
