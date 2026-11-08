@@ -201,3 +201,15 @@
 **Immediate fix (labelling only):** blind label sets show **one** picture per candidate: the pole's best sighting (highest pole score, 8–20 m) with the magenta box on exactly the object to label. Each label stores that `label_target` (image + box), so B1 is scored per object, not per merged group.
 **Pipeline follow-up (Montpelier fresh run, one change each):** merge only sightings whose rays agree (triangulation, deferred list), tighter eps (deferred eps sweep), or recompute the light call per member after merging (Codex P09).
 **Owner:** JC / CC
+
+## OD-021 — One variable at a time: poles from the GMP database, then light / no light only
+
+**Status:** CLOSED 2026-11-08 — decided by JC. "Let's focus on marrying the light poles first, which we have the database for, and then use them for which ones are lights or not. I'm introducing so many variables in a single run (is light, is not pole, is not sure, not light), that is against my methodology."
+**Decision:**
+- **Poles come from the GMP pole database**, not from detection. Each GMP pole gets one picture chosen by camera geometry: the nearest existing 90° view that covers the GMP position at 8–20 m, with the pole's projected position marked. No separate check of the match (JC: trust the geometry).
+- **One labelling variable:** Light / No light. A **Skip** key records that the pole was skipped; skipped poles are excluded from scoring and are not a third answer.
+- **Order:** Montpelier (Berlin St / River St, 99 GMP poles) first, then Barre City (B1, 88 GMP poles) as the benchmark with the same procedure.
+- **Pipeline output to score:** for each GMP pole, the light call of the predicted pole snapped to it by the GMP verifier. A GMP pole with no snapped prediction counts as "no light".
+- **Imagery:** existing images only (no new Street View requests).
+**Supersedes for labelling:** the four-way labels of OD-020 (B1's previous label set is not used).
+**Owner:** JC
