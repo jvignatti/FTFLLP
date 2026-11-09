@@ -221,3 +221,17 @@
 **OD-021 comparison (2026-11-08): Claude's calls vs JC's blind labels, Montpelier GMP poles (89 matched):** on the 48 poles both judged, agreement is **47/48 (0.979, Wilson 0.891–0.996)**; Claude's light precision vs JC 0.94 (16/17), recall 1.0 (16/16). The one disagreement is GMP 52191 (Claude light at medium confidence, JC no light). JC skipped 3 poles and Claude 40. JC labelled 36 of Claude's skips "no light" and 2 "light". JC's observation: the marking "sometimes marks a branch or another pole instead of the right one, hard to tell". This matches Claude's 24 "box not on a pole" skips. **Open issue:** where the box is on the wrong object, a "no light" label describes the marked object, not the GMP pole, so pole matching and light are still entangled for those poles.
 
 **OD-021 match pass (JC, 2026-11-08):** pole matching becomes its own pass, with one variable: for each GMP pole's picture, **"is the magenta box on the pole the GMP position points to?" Right pole (yes) / Wrong object (no) / Skip**. The picture is the same as in the light pass, plus a line at the projected GMP position. Claude analyses first; JC scores blind; then they are compared. **Light / no-light labels count only for poles confirmed as the right pole.** Answers are stored as `match_yes` / `match_no` / `skip`, separate from light labels.
+
+**OD-021 match pass result (JC, 2026-11-08):** JC answered "right pole" for all 89 pictures and concluded: *"the georeference is right, the square aiming the object is not."* Recorded as JC stated it: the projected GMP position (cyan line) is on the correct pole in all 89 pictures; the detector's box (magenta) is the unreliable part. Consequence: the pole is defined by the GMP position, not by the detector box.
+
+**Best-run summary (2026-11-08), against JC's blind labels on Montpelier GMP poles:**
+
+| Run | Measured on | Result |
+|---|---|---|
+| Automatic pipeline, best state ref_002 (light call per GMP pole via the GMP verifier) | 86 poles labelled light/no light | **66% agreement** (57/86, Wilson 0.56–0.75); light precision 0.37, recall 0.83 |
+| AI visual review (Claude), one picture per pole | 48 poles both judged | **98% agreement** (47/48, Wilson 0.89–0.996) |
+| GMP georeference | 89 poles | correct on 89/89 (JC) |
+
+## OD-006 — Public release → DECIDED 2026-11-08 by JC: make the repository public
+
+Branches ref/002–ref/008 are archived as tags `archive/ref-NNN` (rejected changes stay out of main), and the repository is made public after an audit scan (keys, personal email, imagery, GSV-derived coordinates) is shown to JC.

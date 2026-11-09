@@ -1,0 +1,28 @@
+{
+  "jc_labelled": 89,
+  "jc_counts": {
+    "light": 18,
+    "no_light": 68,
+    "skip": 3
+  },
+  "both_judged": 86,
+  "agreement": 57,
+  "agreement_rate": 0.6628,
+  "agreement_ci95": [
+    0.558,
+    0.754
+  ],
+  "claude_light_precision_vs_jc": 0.3659,
+  "claude_light_recall_vs_jc": 0.8333,
+  "confusion_claude_by_jc": {
+    "light|no_light": 26,
+    "no_light|no_light": 42,
+    "light|light": 15,
+    "light|unlabelled": 3,
+    "no_light|unlabelled": 7,
+    "no_light|skip": 3,
+    "no_light|light": 3
+  },
+  "pipeline_state": "ref_002 (best accepted), GMP verifier light call per GMP pole",
+  "gmp_poles_with_snapped_prediction": 82
+}
