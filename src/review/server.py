@@ -25,7 +25,8 @@ from src.utils.io import DATA_PROCESSED, DATA_RAW, load_config
 
 HERE = Path(__file__).resolve().parent
 AUDIT = DATA_PROCESSED / "audit" / "decisions.jsonl"
-DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location", "unsure", "skip"}
+DECISIONS = {"accept", "no_light", "has_light", "not_pole", "wrong_location", "unsure", "skip",
+             "match_yes", "match_no"}
 SIGHTING_LABELS = {"light", "no_light", "unsure", ""}
 _lock = threading.Lock()
 
@@ -59,6 +60,7 @@ class Store:
         self.cache: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
         self.blind: dict[str, bool] = {}
         self.binary: dict[str, bool] = {}
+        self.match: dict[str, bool] = {}
         self.corridor: dict[str, str] = {}
         self.zoff = load_config("sampling")["zoom"]["image_id_offset"]
 
@@ -82,6 +84,7 @@ class Store:
             self.cache[name] = (a, o)
             self.blind[name] = (d / "blind.flag").exists()
             self.binary[name] = (d / "binary.flag").exists()
+            self.match[name] = (d / "match.flag").exists()
             cf = d / "corridor.txt"
             self.corridor[name] = cf.read_text().strip() if cf.exists() else (
                 "montpelier_barre" if "barre" in name else "montpelier_main")
@@ -165,6 +168,7 @@ class Store:
                     r[k] = None
                 r["blind"] = True
                 r["binary"] = self.binary.get(name, False)
+                r["match"] = self.match.get(name, False)
         return recs
 
     def representative(self, name: str, key: int) -> dict | None:
@@ -178,12 +182,19 @@ class Store:
         if "rep_image_id" in row and not pd.isna(row.iloc[0].rep_image_id):    # OD-021 snapped GMP pole
             iid = int(row.iloc[0].rep_image_id)
             mm = self.meta.loc[iid]
-            return {"obs_id": f"gmp_{int(key)}", "image_id": iid, "pano_id": mm.pano_id,
+            card = {"obs_id": f"gmp_{int(key)}", "image_id": iid, "pano_id": mm.pano_id,
                     "heading": round(float(mm.heading_deg), 1), "capture_date": mm.capture_date,
                     "pole_box": json.loads(row.iloc[0].rep_box), "lum_box": None, "pole_score": None,
                     "luminaire_score": None, "luminaire_query": None,
                     "pole_query": "Label the pole in the MAGENTA box: light or no light",
                     "range_m": float(row.iloc[0].rep_range_m), "method": "gmp_snapped"}
+            if self.match.get(name):                   # match pass: also show where GMP says the pole is
+                v = self._gmp_only_views(name, float(row.iloc[0].x), float(row.iloc[0].y), n=1)
+                if v and v[0]["image_id"] == iid:
+                    card["pole_line"] = v[0]["pole_line"]
+                    card["pole_line_color"] = "#00c8ff"
+                card["pole_query"] = "Is the MAGENTA box on the pole the CYAN line points to?"
+            return card
         members = [m for m in row.iloc[0].member_obs if m in o.index]
         if not members:
             v = self._gmp_only_views(name, float(row.iloc[0].x), float(row.iloc[0].y), n=1)
@@ -280,7 +291,9 @@ def record(body: dict, store: Store) -> dict:
            "label_target": ({k: v for k, v in (store.representative(run, key) or {}).items()
                              if k in ("image_id", "pole_box", "pole_line", "method")} if blind else None),
            "reviewed_has_luminaire": {"accept": pred, "no_light": False, "has_light": True,
-                                      "not_pole": False, "wrong_location": None, "unsure": None, "skip": None}[dec],
+                                      "not_pole": False, "wrong_location": None, "unsure": None, "skip": None,
+                                      "match_yes": None, "match_no": None}[dec],
+           "right_pole": {"match_yes": True, "match_no": False}.get(dec),
            "location_checked": dec == "wrong_location",   # JC reviews the light call, not the position
            "sightings": sl, "note": str(body.get("note") or "")[:500], "reviewer": "JC"}
     f_out = _audit_file(run)
