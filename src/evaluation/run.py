@@ -78,3 +78,8 @@ def label_intake_file(run: str):
     if not (run.startswith("benchmark/") or run.startswith("labelsets/")):
         raise ValueError("intake is only for prediction-blind label sets")
     return holdout.label_intake_file(run)
+
+
+def labelset_compare(run: str, calls: dict) -> dict:
+    from src.evaluation import holdout
+    return holdout.labelset_compare(run, calls)

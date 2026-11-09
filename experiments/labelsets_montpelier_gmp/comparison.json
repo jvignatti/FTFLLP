@@ -1,0 +1,33 @@
+{
+  "jc_labelled": 89,
+  "jc_counts": {
+    "light": 18,
+    "no_light": 68,
+    "skip": 3
+  },
+  "both_judged": 48,
+  "agreement": 47,
+  "agreement_rate": 0.9792,
+  "agreement_ci95": [
+    0.891,
+    0.996
+  ],
+  "claude_light_precision_vs_jc": 0.9412,
+  "claude_light_recall_vs_jc": 1.0,
+  "confusion_claude_by_jc": {
+    "no_light|no_light": 31,
+    "skip|no_light": 36,
+    "light|light": 16,
+    "skip|light": 2,
+    "skip|skip": 2,
+    "light|no_light": 1,
+    "no_light|skip": 1
+  },
+  "disagreements": [
+    {
+      "gmp_id": 52191,
+      "claude": "light",
+      "jc": "no_light"
+    }
+  ]
+}

@@ -204,3 +204,34 @@ def label_intake_file(run: str) -> Path:
     d = holdout_dir() / "intake"
     d.mkdir(parents=True, exist_ok=True)
     return d / (run.replace("/", "__") + ".jsonl")
+
+
+def labelset_compare(run: str, calls: dict) -> dict:
+    """Compare an analyst's calls (gmp_id -> light/no_light/skip) with JC's blind labels for a label set.
+    Returns counts and the gmp_ids of disagreements (IDs only)."""
+    import json as _json
+    f = label_intake_file(run)
+    jc = {}
+    if f.exists():
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            r = _json.loads(ln)
+            jc[int(r["asset_key"])] = {"has_light": "light", "no_light": "no_light", "skip": "skip"}.get(r["decision"], "skip")
+    keys = sorted(set(calls) | set(jc))
+    conf, dis = {}, []
+    for k in keys:
+        a, b = calls.get(k, "missing"), jc.get(k, "unlabelled")
+        conf[f"{a}|{b}"] = conf.get(f"{a}|{b}", 0) + 1
+        if a in ("light", "no_light") and b in ("light", "no_light") and a != b:
+            dis.append({"gmp_id": k, "claude": a, "jc": b})
+    both = [k for k in keys if calls.get(k) in ("light", "no_light") and jc.get(k) in ("light", "no_light")]
+    agree = sum(calls[k] == jc[k] for k in both)
+    tp = sum(calls[k] == "light" and jc[k] == "light" for k in both)
+    fp = sum(calls[k] == "light" and jc[k] == "no_light" for k in both)
+    fn = sum(calls[k] == "no_light" and jc[k] == "light" for k in both)
+    jc_counts = {v: sum(1 for x in jc.values() if x == v) for v in ("light", "no_light", "skip")}
+    return {"jc_labelled": len(jc), "jc_counts": jc_counts, "both_judged": len(both), "agreement": agree,
+            "agreement_rate": round(agree / len(both), 4) if both else None,
+            "agreement_ci95": wilson(agree, len(both)) if both else None,
+            "claude_light_precision_vs_jc": round(tp / (tp + fp), 4) if tp + fp else None,
+            "claude_light_recall_vs_jc": round(tp / (tp + fn), 4) if tp + fn else None,
+            "confusion_claude_by_jc": conf, "disagreements": dis}
