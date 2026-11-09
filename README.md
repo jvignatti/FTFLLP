@@ -6,13 +6,29 @@ Open-source proof of concept: build a streetlight (alumbrado público) inventory
 
 Detect every pole along a road, decide which ones carry a street-lighting fixture, place each one on the map within a few meters, and store it in PostGIS with a full audit trail. Prove it on one corridor in Montpelier, Vermont, then retest it unchanged in other towns and a rural area.
 
-## Current Status
+## Current Status (2026-11-08)
 
-- **Phase:** 1 — proof of concept
-- **Pilot corridor:** Berlin Street to US-2 / River Street, Montpelier (~3 mi)
-- **Imagery:** Google Street View Static API (POC only; see `docs/policy/01_licensing_and_terms.md`)
-- **Models:** open-source detection (OWLv2, Apache-2.0). From the AI refinement phase on, Codex (OpenAI) labels images and tunes the pipeline under Claude Code's methodology guard (OD-015)
-- **Hardware:** single RTX 3090 server
+- **Phase:** 1 — proof of concept, closed for audit. Repository made public by the owner (OD-006).
+- **Corridors:** Montpelier Berlin St + River St (2.8 km, tuned); Barre St, Montpelier (exploration); Barre City S Main St (benchmark B1, frozen config).
+- **Imagery:** Google Street View Static API, POC only (`docs/policy/01_licensing_and_terms.md`). Images, labels and GSV-derived coordinates are **not** in this repository.
+- **Models:** OWLv2 (Apache-2.0) zero-shot. In the refinement phase Codex (OpenAI) labelled and tuned under Claude Code's methodology guard (OD-015).
+- **Hardware:** single RTX 3090.
+
+### Results, scored against the owner's blind labels
+
+| What | Result |
+|---|---|
+| Pole positions from the GMP utility database (georeference) | correct on 89/89 Montpelier poles (owner's check) |
+| Light call by AI visual review, one picture per known pole | **98% agreement** (47/48, 95% CI 89–99.6%) |
+| Light call by the automatic pipeline, best state ref_002, per known pole | **66% agreement** (57/86, 95% CI 56–75%); recall 0.83, precision 0.37 |
+| Automatic pole finding vs GMP poles | 83% within 10 m (tuned corridor); 83–85% on untuned streets |
+
+**Conclusion:**
+- Poles can be placed from existing utility data.
+- Whether a known pole carries a light can be decided reliably from a single street-level picture of it.
+- The automatic detector still points its box at the wrong object too often (branches, signs, neighbouring poles); this is the main open problem.
+
+Full narrative: `docs/technical/07_final_report.md` (phase 1), `08_phase2_report.md` (phase 2), OD-021 in `docs/technical/open_decisions.md` (GMP-pole approach). How to audit: [`AUDIT.md`](AUDIT.md).
 
 ## How It Works
 
