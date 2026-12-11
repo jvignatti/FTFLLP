@@ -2,7 +2,7 @@
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 torch>=2.6,<3
 torchvision>=0.21
-transformers>=4.44,<5      # OWLv2, Grounding DINO (Apache-2.0)
+transformers>=5.27.0,<6      # OWLv2, Grounding DINO (Apache-2.0)
 # Level 2 only: SAM 2 (Apache-2.0) — install from https://github.com/facebookresearch/sam2 when iter_004 needs it
 pillow>=10
 numpy>=1.26,<3
