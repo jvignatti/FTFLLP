@@ -17,7 +17,15 @@ _LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$"
 # Patterns that must never reach git (checked before every auto-commit and by tests/test_secrets.py)
 SECRET_PATTERNS = {
     "google_api_key": re.compile(r"AIza[0-9A-Za-z_\-]{35}"),
-    "postgres_dsn_with_password": re.compile(r"postgres(?:ql)?://[^:\s/]+:[^@\s<>]+@"),
+    "postgres_dsn_with_password": re.compile(r"postgres(?:ql)?(?:\+[a-zA-Z0-9_]+)?://[^:\s/]+:[^@\s<>]+@"),
+    "github_token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})"),
+    "ai_api_key": re.compile(r"\bsk-(?:proj-|ant-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}"),
+    "huggingface_token": re.compile(r"\bhf_[A-Za-z0-9]{25,}"),
+    "aws_access_key": re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
+    "slack_token": re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
+    "private_key": re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"),
+    "jwt": re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+
 }
 
 
@@ -55,4 +63,24 @@ def load_dotenv(path: Path = REPO_ROOT / ".env") -> list[str]:
 
 
 def find_secrets(text: str) -> list[str]:
-    return [name for name, rx in SECRET_PATTERNS.items() if rx.search(text)]
+    hits = [name for name, rx in SECRET_PATTERNS.items() if rx.search(text)]
+    # Generic provider keys (e.g. TomTom) do not have reliable public prefixes.
+    # Match literal assignments, not variable references or example placeholders.
+    assignment = re.compile(
+        r"(?m)^\s*(?:export\s+)?([A-Z0-9_]*(?:API_KEY|ACCESS_TOKEN|CLIENT_SECRET|SECRET_KEY|PASSWORD))\s*=\s*([A-Za-z0-9_./+=-]{12,})"
+    )
+    quoted = re.compile(
+        r"(?im)^\s*[\"']?([A-Z0-9_]*(?:API_KEY|ACCESS_TOKEN|CLIENT_SECRET|SECRET_KEY|PASSWORD))[\"']?\s*[:=]\s*[\"']([A-Za-z0-9_./+=-]{12,})[\"']"
+    )
+    for m in list(assignment.finditer(text)) + list(quoted.finditer(text)):
+        value = m.group(2)
+        if not re.match(r"(?:your[-_]|example|placeholder|dummy|replace[-_]|test[-_]|changeme)", value, re.I):
+            hits.append("literal_secret_assignment")
+            break
+    # Detect actual loaded credentials without exposing their values or names.
+    for name, value in os.environ.items():
+        if len(value) >= 12 and re.search(r"(?:API_KEY|ACCESS_TOKEN|CLIENT_SECRET|SECRET_KEY|PASSWORD)$", name, re.I):
+            if value in text:
+                hits.append("configured_secret")
+                break
+    return list(dict.fromkeys(hits))

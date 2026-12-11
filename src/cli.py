@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import platform
 import subprocess
 import sys
 
@@ -36,7 +35,7 @@ def env_status() -> dict[str, str]:
 
 def cmd_env_check(_):
     import torch
-    lines = [f"python: {sys.version.split()[0]} ({platform.platform()})",
+    lines = [f"python: {sys.version.split()[0]}",
              f"torch: {torch.__version__}  cuda build: {torch.version.cuda}",
              f"torch.cuda.is_available(): {torch.cuda.is_available()}"]
     if torch.cuda.is_available():
@@ -44,14 +43,15 @@ def cmd_env_check(_):
     import transformers
     lines.append(f"transformers: {transformers.__version__}")
     try:
-        smi = subprocess.check_output(["nvidia-smi"], text=True)
-    except Exception as e:
-        smi = f"nvidia-smi failed: {e}"
+        smi = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version,memory.total",
+                                       "--format=csv,noheader"], text=True, stderr=subprocess.DEVNULL, timeout=10)
+    except Exception:
+        smi = "GPU diagnostic unavailable"
     lines += ["", "env vars (set/unset only):"] + [f"  {k}: {v}" for k, v in env_status().items()]
     try:
         from src.storage.postgis import connect
         with connect() as c:
-            lines.append("postgis: " + c.execute("SELECT postgis_full_version()").fetchone()[0])
+            lines.append("postgis: " + c.execute("SELECT postgis_lib_version()").fetchone()[0])
     except Exception as e:
         lines.append(f"postgis: unreachable ({type(e).__name__})")
     lines += ["", "nvidia-smi:", smi]
@@ -59,7 +59,7 @@ def cmd_env_check(_):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[:12]))
-    print(f"-> {out.relative_to(REPO_ROOT)}")
+    print("Environment summary saved.")
 
 
 def cmd_db_init(_):
@@ -124,20 +124,14 @@ def _git(*args, check=True):
 
 
 def _commit(msg: str, push: bool):
-    from src.utils.env import find_secrets
-    _git("add", "-A")
-    staged = _git("diff", "--cached", "--name-only").stdout.split()
-    leaks = [f for f in staged if f == ".env" or (f.startswith(".env.") and f != ".env.example")]
-    leaks += [f"secret pattern ({', '.join(h)})" for h in [find_secrets(_git("diff", "--cached").stdout)] if h]
-    if leaks:
-        _git("reset", "-q")
-        sys.exit(f"REFUSING TO COMMIT: possible secret staged: {leaks}. Nothing committed; ask JC.")
+    from src.utils.git_guard import stage_approved
+    stage_approved(REPO_ROOT, msg, ("experiments/",))
     if _git("diff", "--cached", "--quiet", check=False).returncode == 0:
         return
     _git("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
     if push and _git("remote", check=False).stdout.strip():
         r = _git("push", check=False)
-        print("push:", "ok" if r.returncode == 0 else r.stderr.strip()[:300])
+        print("push:", "ok" if r.returncode == 0 else "failed; inspect locally")
 
 
 def cmd_run_iter(a, iters=None):
@@ -155,7 +149,7 @@ def cmd_run_iter(a, iters=None):
                 print(f"PAUSED before {it} — waiting on JC: {e}")
                 return
             print(f"HARD STOP before/at {it}: {e}")
-            _commit(f"{it}: hard stop — {str(e).splitlines()[0][:120]}", a.push)
+            _commit(f"{it}: hard stop ({type(e).__name__})", a.push)
             return
         d = r["decision"]
         v = r["metrics"].get("val", {}).get("luminaire", {})

@@ -55,3 +55,25 @@ def test_unfilled_placeholders_are_skipped(tmp_path, monkeypatch):
     monkeypatch.delenv("FOO_KEY", raising=False)
     monkeypatch.delenv("FOO_X", raising=False)
     assert load_dotenv(tmp_path / ".env") == ["FOO_X"]
+
+
+def test_additional_provider_shapes():
+    assert "github_token" in find_secrets("ghp_" + "A" * 36)
+    assert "ai_api_key" in find_secrets("sk-" + "B" * 32)
+    assert "huggingface_token" in find_secrets("hf_" + "C" * 34)
+    assert "aws_access_key" in find_secrets("AKIA" + "D" * 16)
+    assert "private_key" in find_secrets("-----BEGIN " + "PRIVATE KEY-----")
+    assert "literal_secret_assignment" in find_secrets("TOMTOM_API_KEY=" + "E" * 32)
+    assert "postgres_dsn_with_password" in find_secrets("postgresql+psycopg://user:" + "secret" + "@localhost/db")
+
+
+def test_configured_secret_is_detected(monkeypatch):
+    value = "random" + "credential" + "value"
+    monkeypatch.setenv("TOMTOM_API_KEY", value)
+    assert "configured_secret" in find_secrets("output: " + value)
+
+
+def test_local_artifacts_are_ignored():
+    for name in ("credentials.json", "file.pem", "test.db", "codex_events.jsonl",
+                 "experiments/ref_999/codex/last_message.txt", ".mcp.json"):
+        assert subprocess.run(["git", "check-ignore", "-q", name], cwd=ROOT).returncode == 0

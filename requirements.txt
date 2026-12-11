@@ -1,7 +1,7 @@
 # Python 3.11. Install the CUDA build of torch for the RTX 3090 separately if needed:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-torch>=2.3,<3
-torchvision>=0.18
+torch>=2.6,<3
+torchvision>=0.21
 transformers>=4.44,<5      # OWLv2, Grounding DINO (Apache-2.0)
 # Level 2 only: SAM 2 (Apache-2.0) — install from https://github.com/facebookresearch/sam2 when iter_004 needs it
 pillow>=10
@@ -16,7 +16,7 @@ scipy>=1.13                # Hungarian matching, triangulation least squares
 psycopg[binary]>=3.2
 geoalchemy2>=0.15
 sqlalchemy>=2.0
-requests>=2.32
+requests>=2.32.4,<3
 pyyaml>=6
 folium>=0.17               # QA maps (gitignored output)
 matplotlib>=3.9

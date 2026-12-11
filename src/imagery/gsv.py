@@ -104,7 +104,7 @@ class GSVClient:
         for attempt in range(self.retries + 1):
             self._throttle()
             try:
-                r = self.session.get(url, params=params, timeout=30)
+                r = self.session.get(url, params=params, timeout=30, allow_redirects=False)
                 if r.status_code in (429, 500, 502, 503, 504):
                     err = f"HTTP {r.status_code}"
                 else:

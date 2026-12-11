@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import secrets
+from http.cookies import SimpleCookie, CookieError
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -303,12 +305,31 @@ def record(body: dict, store: Store) -> dict:
     return rec
 
 
-def make_handler(store: Store):
+def make_handler(store: Store, access_token: str | None = None):
+    access_token = access_token or secrets.token_urlsafe(32)
     page = (HERE / "review.html").read_bytes()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
             pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            super().end_headers()
+
+        def _host_ok(self):
+            return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+
+        def _authorized(self):
+            try:
+                cookie = SimpleCookie(self.headers.get("Cookie", ""))
+                token = cookie.get("ftfllp_access")
+                return token is not None and secrets.compare_digest(token.value, access_token)
+            except (CookieError, TypeError):
+                return False
 
         def _json(self, obj, code=200):
             b = json.dumps(obj, default=str).encode()
@@ -321,6 +342,18 @@ def make_handler(store: Store):
         def do_GET(self):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if not self._host_ok():
+                return self._json({"error": "forbidden"}, 403)
+            if u.path == "/" and "access" in q:
+                if not secrets.compare_digest(q["access"], access_token):
+                    return self._json({"error": "forbidden"}, 403)
+                self.send_response(303)
+                self.send_header("Set-Cookie", f"ftfllp_access={access_token}; Path=/; HttpOnly; SameSite=Strict")
+                self.send_header("Location", "/")
+                self.end_headers()
+                return
+            if not self._authorized():
+                return self._json({"error": "forbidden"}, 403)
             try:
                 if u.path in ("/", "/index.html"):
                     self.send_response(200)
@@ -339,27 +372,39 @@ def make_handler(store: Store):
                     self._json(context(store))
                 elif u.path.startswith("/img/"):
                     iid = int(u.path.rsplit("/", 1)[1])
-                    p = DATA_RAW / store.paths[iid]
+                    p = (DATA_RAW / store.paths[iid]).resolve()
+                    if not p.is_relative_to(DATA_RAW.resolve()) or p.suffix.lower() not in (".jpg", ".jpeg"):
+                        return self._json({"error": "forbidden"}, 403)
                     b = p.read_bytes()
                     self.send_response(200)
                     self.send_header("Content-Type", "image/jpeg")
-                    self.send_header("Cache-Control", "max-age=3600")
                     self.end_headers()
                     self.wfile.write(b)
                 else:
                     self._json({"error": "not found"}, 404)
-            except (KeyError, ValueError) as e:
-                self._json({"error": f"bad request: {e}"}, 400)
+            except (KeyError, ValueError, OSError):
+                self._json({"error": "bad request"}, 400)
 
         def do_POST(self):
+            if not self._host_ok() or not self._authorized():
+                return self._json({"error": "forbidden"}, 403)
+            if self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}":
+                return self._json({"error": "forbidden"}, 403)
+            if self.headers.get_content_type() != "application/json":
+                return self._json({"error": "JSON required"}, 415)
             if urlparse(self.path).path != "/api/decision":
                 return self._json({"error": "not found"}, 404)
             try:
                 n = int(self.headers.get("Content-Length", 0))
-                rec = record(json.loads(self.rfile.read(n) or b"{}"), store)
+                if not 0 < n <= 65536:
+                    return self._json({"error": "invalid body size"}, 413)
+                body = json.loads(self.rfile.read(n))
+                if not isinstance(body, dict):
+                    return self._json({"error": "JSON object required"}, 400)
+                rec = record(body, store)
                 self._json(rec)
-            except (KeyError, ValueError, TypeError) as e:
-                self._json({"error": f"bad request: {e}"}, 400)
+            except (KeyError, ValueError, TypeError, AttributeError):
+                self._json({"error": "bad request"}, 400)
 
     return H
 
@@ -383,8 +428,9 @@ def context(store: Store) -> dict:
 
 def serve(port: int = 8765, open_browser: bool = True):
     store = Store()
-    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store))
-    url = f"http://127.0.0.1:{port}/"
+    access_token = secrets.token_urlsafe(32)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store, access_token))
+    url = f"http://127.0.0.1:{srv.server_port}/?access={access_token}"
     print(f"review server on {url}  (Ctrl+C to stop; decisions -> {AUDIT.relative_to(DATA_PROCESSED.parent.parent)})")
     if open_browser:
         import webbrowser

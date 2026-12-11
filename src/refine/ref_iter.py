@@ -19,6 +19,7 @@ from src.evaluation.run import holdout_score
 from src.priors import gmp, verify
 from src.refine.codex_runner import run_codex
 from src.utils.hashing import sha256_bytes
+from src.utils.git_guard import stage_approved, validate_staged
 from src.utils.io import DATA_PROCESSED, DATA_ROOT, EXPERIMENTS, REPO_ROOT, load_config, write_json
 
 STATE_FILE = EXPERIMENTS / "refine_state.json"
@@ -45,10 +46,10 @@ def git(*a, cwd=REPO_ROOT, check=True) -> str:
 
 
 def commit(msg: str):
-    git("add", "-A")
+    stage_approved(REPO_ROOT, msg, ("experiments/", "config/"))
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=REPO_ROOT).returncode != 0:
         git("commit", "-q", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
-        git("push", "-q", check=False)
+        # Publication is manual after review; never push experiment records automatically.
 
 
 def state() -> dict:
@@ -153,13 +154,14 @@ def run_ref(n: int) -> dict:
         change = json.loads(rec["last_message"])
     except json.JSONDecodeError:
         change = {"single_change": "(no parseable reply)", "variable": "", "files_changed": []}
-    git("add", "-A", cwd=wt)
+    stage_approved(wt, f"{ref} [change]", ALLOWED, FORBIDDEN, reject_other=True)
     changed = git("diff", "--cached", "--name-only", cwd=wt).splitlines()
     diff = git("diff", "--cached", cwd=wt)
     if changed:
-        git("commit", "-q", "-m", f"{ref} [change] {change.get('single_change','')[:150]}\n\nAuthored by Codex "
-            f"(thread {rec['thread_id']}); orchestrated by Claude Code.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", cwd=wt)
-        git("push", "-q", "-u", "origin", f"ref/{n:03d}", cwd=wt, check=False)
+        msg = f"{ref} [change] proposed Codex change"
+        validate_staged(wt, msg, ALLOWED, FORBIDDEN)
+        git("commit", "-q", "-m", msg, cwd=wt)
+        # Do not publish candidate branches before validation or owner review.
     (exp / "diff.patch").write_text(diff, encoding="utf-8")
     write_json(exp / "change.json", {**change, "codex_thread": rec["thread_id"], "codex_events_sha256": rec["events_sha256"],
                                      "branch": f"ref/{n:03d}", "branch_commit": git("rev-parse", "HEAD", cwd=wt) if changed else None,
@@ -241,7 +243,7 @@ def score_ref(n: int, orchestrator_ok: bool, review_note: str, protected_refs_fa
     st["iterations_used"] += 1
     st["consecutive_misses"] = 0 if verdict == "ACCEPT" else st["consecutive_misses"] + 1
     if verdict == "ACCEPT":
-        git("merge", "--no-ff", "-q", f"ref/{n:03d}", "-m", f"{ref} [decision] ACCEPT merge: {change.get('single_change','')[:120]}\n\n"
+        git("merge", "--no-ff", "-q", f"ref/{n:03d}", "-m", f"{ref} [decision] ACCEPT reviewed change\n\n"
             "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
         st["current"] = {"ref": ref, "decide": metrics["decide"], "gmp_coverage": metrics["gmp_coverage"]}
         write_json(DATA_PROCESSED / "refine" / "dev_current.json", dev)
@@ -312,14 +314,15 @@ def run_ref_directed(n: int, file: str, old: str, new: str, change: dict, direct
     if txt.count(old) != 1:
         raise RuntimeError(f"directed edit must match exactly once in {file}")
     f.write_bytes(txt.replace(old, new).encode("utf-8"))
-    git("add", "-A", cwd=wt)
+    stage_approved(wt, f"{ref} [change]", ALLOWED, FORBIDDEN, reject_other=True)
     changed = git("diff", "--cached", "--name-only", cwd=wt).splitlines()
     diff = git("diff", "--cached", cwd=wt)
     msg = (f"{ref} [change] {change['single_change'][:150]}" + "\n\n" +
            f"Authored by the orchestrator on JC's directive ({directive})." + "\n\n" +
            "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    validate_staged(wt, msg, ALLOWED, FORBIDDEN)
     git("commit", "-q", "-m", msg, cwd=wt)
-    git("push", "-q", "-u", "origin", f"ref/{n:03d}", cwd=wt, check=False)
+    # Publish only after manual review.
     (exp / "diff.patch").write_bytes(diff.encode("utf-8"))
     write_json(exp / "change.json", {**change, "author": "orchestrator (directed)", "directive": directive,
                                      "branch": f"ref/{n:03d}", "branch_commit": git("rev-parse", "HEAD", cwd=wt),

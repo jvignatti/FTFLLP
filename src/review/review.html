@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pole Review</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
   :root { --bg:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7; --panel:#f5f5f7;
           --ok:#1f9d55; --bad:#d64545; --lit:#e8a200; --unlit:#3070c0; --accent:#7a3cff; }
@@ -257,7 +257,7 @@ document.addEventListener('keydown', e => {
 (async () => {
   const runs = await j('/api/runs');
   const pick = runs.find(r => r.endsWith('_match')) || runs.find(r => r.startsWith('labelsets/')) || runs.find(r => r.startsWith('benchmark/')) || 'apply_chain_001/montpelier_main';
-  $('#run').innerHTML = runs.map(r => `<option ${r === pick ? 'selected' : ''}>${r}</option>`).join('');
+  $('#run').replaceChildren(...runs.map(r => new Option(r, r, false, r === pick)));
   if (pick.startsWith('benchmark/') || pick.startsWith('labelsets/')) $('#filter').value = 'all';
   await loadRun();
 })();
