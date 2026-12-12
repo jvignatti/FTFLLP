@@ -13,6 +13,7 @@ from src.evaluation.run import holdout_agreement, holdout_membership
 from src.refine.labeling import PROMPT, SCHEMA, label_batches, stage
 from src.sampling.manifest import load_manifest
 from src.sampling.zoom import load_zoom_manifest
+from src.utils.git_guard import stage_approved
 from src.utils.hashing import sha256_bytes, sha256_file
 from src.utils.io import DATA_PROCESSED, EXPERIMENTS, REPO_ROOT, write_json
 
@@ -21,11 +22,11 @@ GATE_MIN_N = 30          # OD-017 gate (>= 0.90 agreement) is only judged on >= 
 
 
 def _commit(msg: str):
-    subprocess.run(["git", "add", "-A"], cwd=REPO_ROOT, check=True, capture_output=True)
+    stage_approved(REPO_ROOT, msg, ("experiments/",))
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=REPO_ROOT).returncode != 0:
         subprocess.run(["git", "commit", "-q", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"],
                        cwd=REPO_ROOT, check=True, capture_output=True)
-        subprocess.run(["git", "push", "-q"], cwd=REPO_ROOT, capture_output=True)
+        # Publication is manual after review; never push experiment records automatically.
 
 
 def run(label_id: str, state_dir: Path = STATE, pilot: int | None = None, batch: int = 6) -> dict:

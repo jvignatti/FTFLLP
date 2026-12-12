@@ -20,7 +20,8 @@ class FakeSession:
     def __init__(self):
         self.calls = []
 
-    def get(self, url, params=None, timeout=None):
+    def get(self, url, params=None, timeout=None, allow_redirects=True):
+        assert allow_redirects is False   # a redirect could forward the API key to another host
         self.calls.append((url, dict(params)))
         return FakeResp()
 
