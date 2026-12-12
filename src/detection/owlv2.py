@@ -36,7 +36,7 @@ class OWLv2:
     def __init__(self, model_id: str, revision: str, device: str):
         from transformers import Owlv2ForObjectDetection, Owlv2Processor
         self.device = device
-        self.processor = Owlv2Processor.from_pretrained(model_id, revision=revision)
+        self.processor = Owlv2Processor.from_pretrained(model_id, revision=revision, use_fast=False)  # slow processor = the one every recorded run used
         self.model = Owlv2ForObjectDetection.from_pretrained(model_id, revision=revision).to(device).eval()
 
     @torch.inference_mode()

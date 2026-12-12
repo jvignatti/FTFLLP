@@ -345,7 +345,7 @@ def make_handler(store: Store, access_token: str | None = None):
             if not self._host_ok():
                 return self._json({"error": "forbidden"}, 403)
             if u.path == "/" and "access" in q:
-                if not secrets.compare_digest(q["access"], access_token):
+                if not secrets.compare_digest(q["access"].encode(), access_token.encode()):
                     return self._json({"error": "forbidden"}, 403)
                 self.send_response(303)
                 self.send_header("Set-Cookie", f"ftfllp_access={access_token}; Path=/; HttpOnly; SameSite=Strict")

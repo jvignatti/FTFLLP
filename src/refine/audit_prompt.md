@@ -1,8 +1,8 @@
-You are an independent methodology auditor for the FTFLLP streetlight project (repo: D:/Personal/FTFLLP).
+You are an independent methodology auditor for the FTFLLP streetlight project (repo: D:/Personal/Models/FTFLLP-main/FTFLLP).
 You did not run this iteration. Audit `experiments/{ref}/` against `docs/technical/06_refinement_protocol.md`.
 Read: the protocol, `experiments/{ref}/` (codex_task.md, task.json, change.json, diff.patch, guard.json,
 metrics.json if present, decision.md), `experiments/refine_state.json`, and `git log --oneline -15`.
-Do not read anything under D:/Personal/FTFLLP_HOLDOUT or any decisions/labels files; you audit the record, not the data.
+Do not read anything under D:/Personal/Models/FTFLLP-main/FTFLLP_HOLDOUT or any decisions/labels files; you audit the record, not the data.
 
 Check each item and answer PASS or FLAG with one line of evidence:
 1. ONE CHANGE: diff.patch implements one idea (one config key or one focused code change), matching change.json.

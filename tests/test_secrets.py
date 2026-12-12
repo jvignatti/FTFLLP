@@ -4,7 +4,10 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from src.utils.env import find_secrets, load_dotenv
+from src.utils.git_guard import stage_approved
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,3 +80,23 @@ def test_local_artifacts_are_ignored():
     for name in ("credentials.json", "file.pem", "test.db", "codex_events.jsonl",
                  "experiments/ref_999/codex/last_message.txt", ".mcp.json"):
         assert subprocess.run(["git", "check-ignore", "-q", name], cwd=ROOT).returncode == 0
+
+
+def test_blocked_secret_is_not_left_staged(tmp_path):
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+    git("init", "-q")
+    git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")
+    (tmp_path / "experiments").mkdir()
+    (tmp_path / "experiments" / "x.json").write_text("ghp_" + "A" * 36, encoding="utf-8")
+    with pytest.raises(RuntimeError, match="possible secret"):
+        stage_approved(tmp_path, "msg", ("experiments/",))
+    assert git("diff", "--cached", "--name-only") == ""
+
+
+def test_auto_commits_go_through_the_guard():
+    """Only git_guard may stage files; only the explicit --push option in cli.py may publish."""
+    for p in (ROOT / "src").rglob("*.py"):
+        t = p.read_text(encoding="utf-8")
+        assert p.name == "git_guard.py" or '"add", "-A"' not in t, p
+        assert p == ROOT / "src" / "cli.py" or '"push"' not in t, p

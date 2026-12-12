@@ -60,4 +60,9 @@ def stage_approved(cwd: Path, msg: str, prefixes: tuple[str, ...],
         raise RuntimeError("Commit blocked: worktree contains changes outside the approved scope.")
     if approved:
         _git(cwd, "--literal-pathspecs", "add", "-A", "--", *approved)
-    validate_staged(cwd, msg, prefixes, forbidden)
+    try:
+        validate_staged(cwd, msg, prefixes, forbidden)
+    except RuntimeError:
+        if approved:   # do not leave a blocked file staged for the next manual commit
+            _git(cwd, "--literal-pathspecs", "reset", "-q", "--", *approved)
+        raise
