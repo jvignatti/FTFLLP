@@ -67,3 +67,12 @@
 **What happened:** JC delegated the choice ("choose another town or path, perhaps in Barre or Waterbury"). CC compared official VCGI road segments by length, continuity and GMP coverage, and selected **all** segments named S MAIN ST in Barre City (11 OBJECTIDs: 12979, 13005, 13009, 13028, 13122, 13167, 13221, 13254, 13326, 13408, 13466). They were merged without adding or moving a vertex. Nothing was drawn.
 **Impact:** none on Montpelier results. B1's extent is a whole named street chosen before any imagery was seen.
 **Disposition:** pending JC confirmation of the corridor (preview available on request).
+
+## PD-006 — transformers upgraded 4.57.6 → 5.27.1 (security)
+
+**Date:** 2026-12-12
+**Protocol:** frozen runs (`config/frozen/b1_barre_frozen.yaml`, `experiments/iter_000/env.txt`) record transformers 4.57.6.
+**What happened:** transformers 4.57.6 carries 9 known vulnerabilities (PYSEC-2025-217, PYSEC-2026-2288/2289/2290/3929/4174), fixed only in 5.x, and the CI dependency audit failed on every run. The environment was upgraded to 5.27.1. `Owlv2Processor` is now loaded with `use_fast=False` so preprocessing stays the slow processor every recorded run used.
+**Check:** OWLv2 (pinned revision `cfd3195`) on 8 pilot images, 4.57.6 vs 5.27.1, RTX 3090: the top detections are the same boxes within 1–2 px and scores within ~0.01; low-score background boxes move more. 62 tests pass; `pip-audit` reports none.
+**Impact on results:** recorded metrics were produced on 4.57.6 and are not rerun. A rerun on 5.x may differ slightly at the score threshold (0.10). Reproducing a frozen run exactly requires `transformers==4.57.6`.
+**Disposition:** pending JC ratification.
