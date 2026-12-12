@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: "/"
+    # experiments/*/requirements_frozen.txt are historical records of what a run
+    # used (reproducibility). They are never installed and must not be rewritten.
+    exclude-paths:
+      - "experiments/**"
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
